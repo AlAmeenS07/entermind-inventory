@@ -1,0 +1,201 @@
+# Backend Standards (apps/api)
+
+Stack: Node.js 26 · Express 5 · TypeScript · Prisma · PostgreSQL 17 · Zod · pino.
+
+## Folder structure (layer-based)
+```
+apps/api/
+├── prisma/
+│   ├── schema.prisma
+│   ├── migrations/
+│   └── seed.ts
+└── src/
+    ├── app.ts                         # builds the Express app (middlewares + routes)
+    ├── server.ts                      # starts HTTP server + expiry job, graceful shutdown
+    ├── config/
+    │   └── env.config.ts              # the ONLY place that reads process.env
+    ├── constants/
+    │   └── reservation.constants.ts
+    ├── db/
+    │   └── prisma.client.ts           # single PrismaClient instance
+    ├── errors/
+    │   └── app.error.ts               # AppError + subclasses
+    ├── middlewares/
+    │   ├── authenticate.middleware.ts
+    │   ├── authorize.middleware.ts
+    │   ├── validate.middleware.ts
+    │   └── error.middleware.ts
+    ├── routes/
+    │   ├── auth.routes.ts
+    │   ├── product.routes.ts
+    │   └── reservation.routes.ts
+    ├── controllers/
+    │   ├── auth.controller.ts
+    │   ├── product.controller.ts
+    │   └── reservation.controller.ts
+    ├── services/
+    │   ├── auth.service.ts
+    │   ├── product.service.ts
+    │   └── reservation.service.ts
+    ├── repositories/
+    │   ├── user.repository.ts
+    │   ├── product.repository.ts
+    │   └── reservation.repository.ts
+    ├── mappers/
+    │   ├── product.mapper.ts
+    │   └── reservation.mapper.ts
+    ├── jobs/
+    │   └── reservation-expiry.job.ts
+    └── utils/
+        └── logger.util.ts
+```
+
+## Layer responsibilities
+| Layer | Does | Never does |
+|---|---|---|
+| `routes` | Maps URL + method to the middleware chain and controller | Logic |
+| `controllers` | Read the validated request, call a service, send the response DTO with a status code | SQL, business rules |
+| `services` | Business rules and transactions; call repositories | Read `req`/`res`, write SQL, import Prisma models |
+| `repositories` | All database access, one file per table/aggregate | Business decisions, HTTP errors |
+| `mappers` | Convert Prisma records → response DTOs | I/O |
+
+Request flow: `routes → middlewares → controller → service → repository → PostgreSQL`.
+
+## Repository pattern (simple)
+- A repository is a plain exported object of functions, one per table/aggregate. No base classes, no generic repository, no interfaces.
+- Only repositories touch `prisma`.
+- Functions that may run inside a transaction take an optional `db` argument (defaults to `prisma`).
+
+```ts
+// repositories/product.repository.ts
+import { Prisma } from '@prisma/client';
+
+import { prisma } from '@/db/prisma.client';
+
+type Db = Prisma.TransactionClient | typeof prisma;
+
+export const productRepository = {
+  findAll(db: Db = prisma) {
+    return db.product.findMany({ orderBy: { name: 'asc' } });
+  },
+
+  // Raw SQL: Prisma cannot express "total - reserved >= quantity" atomically.
+  async reserveStock(productId: string, quantity: number, db: Db = prisma): Promise<boolean> {
+    const updated = await db.$executeRaw`
+      UPDATE products
+      SET reserved = reserved + ${quantity}, updated_at = now()
+      WHERE id = ${productId}::uuid AND total - reserved >= ${quantity}`;
+    return updated === 1;
+  },
+};
+```
+
+- Services own the transaction boundary:
+```ts
+// services/reservation.service.ts
+export const reservationService = {
+  async create(userId: string, input: CreateReservationRequest, idempotencyKey: string) {
+    return prisma.$transaction(async (tx) => {
+      for (const item of sortByProductId(input.items)) {      // fixed lock order prevents deadlocks
+        const ok = await productRepository.reserveStock(item.productId, item.quantity, tx);
+        if (!ok) throw new ConflictError(ErrorCode.OUT_OF_STOCK, `Product ${item.productId} is out of stock`);
+      }
+      return reservationRepository.create({ userId, items: input.items, idempotencyKey, expiresAt: getExpiryDate() }, tx);
+    });
+  },
+};
+```
+
+## SOLID, kept practical
+| Principle | Rule here |
+|---|---|
+| Single responsibility | Each layer has one job (see the layer table); one file per resource per layer |
+| Open/closed | New error types extend `AppError`; the error middleware never needs a new `if` |
+| Liskov substitution | Repository functions keep one contract: `findById` returns `null` when not found and never throws for "missing" |
+| Interface segregation | Small repositories per table, no "god" repository |
+| Dependency direction | controllers → services → repositories → Prisma. Never skip or reverse a layer |
+
+## Raw SQL policy
+| Rule | Why |
+|---|---|
+| `$executeRaw` / `$queryRaw` tagged templates only, and only inside repositories | Atomic conditional stock updates and `FOR UPDATE SKIP LOCKED` cannot be written with the Prisma query API |
+| Never `$queryRawUnsafe` / `$executeRawUnsafe` | SQL injection risk |
+| One-line comment above every raw query explaining why | Reviewability |
+
+## Schema and migrations
+- Models in PascalCase singular, mapped to snake_case plural tables: `model Product { ... @@map("products") }`.
+- Fields in camelCase, mapped to snake_case columns: `expiresAt DateTime @map("expires_at")`.
+- Primary keys are UUIDs (non-guessable IDs in URLs).
+- `CHECK` constraints are not supported in `schema.prisma`, so add them by editing the generated migration SQL.
+- Never edit a migration that has already been applied.
+
+## DTOs
+| Kind | Where | Rule |
+|---|---|---|
+| Request DTO | `packages/shared`: Zod schema + `z.infer` type | Validated by `validate.middleware.ts` before the controller runs |
+| Response DTO | `packages/shared`: TypeScript type | Built only by a mapper; never return Prisma records directly (no password hashes, no internal fields) |
+| Naming | `CreateReservationRequest`, `ReservationResponse` | Same names used by the frontend |
+
+```ts
+// packages/shared/src/reservation.schema.ts
+export const createReservationSchema = z.object({
+  items: z.array(z.object({
+    productId: z.string().uuid(),
+    quantity: z.number().int().min(1).max(MAX_QUANTITY_PER_ITEM),
+  })).min(1).max(MAX_ITEMS_PER_RESERVATION),
+});
+export type CreateReservationRequest = z.infer<typeof createReservationSchema>;
+```
+
+## Environment variables
+- `config/env.config.ts` parses `process.env` with Zod at startup. An invalid or missing variable means the process exits with a clear message.
+- No other file reads `process.env`. Import `env` instead.
+- `.env.example` lists every variable with a safe placeholder and is committed. `.env` is git-ignored.
+
+```ts
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production']),
+  PORT: z.coerce.number().int().default(4000),
+  DATABASE_URL: z.string().url(),
+  JWT_SECRET: z.string().min(32),
+  WEB_ORIGIN: z.string().url(),
+});
+export const env = envSchema.parse(process.env);
+```
+
+## Constants
+- Business values live in `constants/*.constants.ts`, or in `packages/shared` when the frontend also needs them:
+  `RESERVATION_TTL_MINUTES = 10`, `EXPIRY_JOB_INTERVAL_MS`, `MAX_ITEMS_PER_RESERVATION`, `Role`, `ReservationStatus`, `ErrorCode`.
+- No literal `10 * 60 * 1000` in a service.
+
+## Errors
+| Class | HTTP | Example code |
+|---|---|---|
+| `ValidationError` | 400 | `VALIDATION_FAILED` |
+| `UnauthorizedError` | 401 | `UNAUTHENTICATED` |
+| `ForbiddenError` | 403 | `FORBIDDEN` |
+| `NotFoundError` | 404 | `RESERVATION_NOT_FOUND` (also used for another user's reservation) |
+| `ConflictError` | 409 | `OUT_OF_STOCK`, `INVALID_STATUS_TRANSITION`, `STOCK_BELOW_RESERVED` |
+
+- Services throw `AppError` subclasses. `error.middleware.ts` turns them into responses.
+- Unknown errors: log with the request ID, respond `500 INTERNAL_ERROR`, never leak stack traces.
+- Express 5 forwards rejected promises automatically, so no `try/catch` in controllers just to call `next`.
+
+## API conventions
+| Topic | Rule |
+|---|---|
+| Paths | Plural nouns, kebab-case: `/api/products`, `/api/reservations/:id/cancel` |
+| Success body | `{ "data": ... }` |
+| Error body | `{ "error": { "code": "OUT_OF_STOCK", "message": "...", "details": [...] } }` |
+| Status codes | 200 read/update · 201 created · 400 · 401 · 403 · 404 · 409 · 500 |
+| Idempotency | `POST /api/reservations` requires an `Idempotency-Key` header (UUID). Same key + same user returns the original reservation |
+| Ownership | Customer queries always filter by `userId` from the token, never from the request body |
+
+## Security
+- Passwords hashed with bcrypt. Secrets only via env.
+- `helmet`, CORS restricted to `WEB_ORIGIN`, JSON body limit `100kb`, rate limit on auth routes.
+- Never log passwords, tokens or full request bodies.
+
+## Logging
+- pino, JSON in production, pretty in development.
+- Each request gets a request ID, included in every log line and in 500 responses.
