@@ -34,12 +34,13 @@ npm workspaces link `backend`, `frontend` and `shared`. There are no other monor
 |---|---|---|
 | Folders | kebab-case | `reservations/`, `ui/` |
 | Files | `<name>.<role>.ts(x)`, name in kebab-case | `reservation.service.ts`, `product-table.component.tsx` |
-| Classes, types, interfaces, components | PascalCase | `ReservationService`, `ProductDto` |
+| Classes, types, components | PascalCase | `ReservationService`, `ProductDto` |
+| Interfaces | PascalCase with an `I` prefix | `IReservationService`, `IProductRepository` |
 | Functions, variables | camelCase | `createReservation` |
 | Constants | UPPER_SNAKE_CASE | `RESERVATION_TTL_MINUTES` |
 | Enums (as const objects) | PascalCase name, UPPER_SNAKE values | `ReservationStatus.PENDING` |
 
-Common roles: `routes`, `controller`, `service`, `repository`, `mapper`, `schema`, `dto`, `constants`, `middleware`, `job`, `config`, `store`, `api`, `queries`, `hook`, `page`, `component`.
+Common roles: `routes`, `controller`, `service`, `repository`, `mapper`, `schema`, `dto`, `constants`, `middleware`, `job`, `config`, `store`, `api`, `queries`, `hook`, `page`, `component`, `container`, `interface`.
 
 ## Imports
 | Rule | Example |

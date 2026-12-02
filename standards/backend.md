@@ -16,8 +16,16 @@ backend/
     │   └── env.config.ts              # the ONLY place that reads process.env
     ├── constants/
     │   └── reservation.constants.ts
+    ├── di/
+    │   ├── health.container.ts        # wires one feature: creates its classes once with `new`
+    │   └── product.container.ts
+    ├── interfaces/                    # one contract per class: I<Name><Layer>, one folder per feature
+    │   └── product/
+    │       ├── product.repository.interface.ts
+    │       ├── product.service.interface.ts
+    │       └── product.controller.interface.ts
     ├── db/
-    │   └── prisma.client.ts           # single PrismaClient instance
+    │   └── prisma.client.ts           # single PrismaClient instance + disconnectDatabase()
     ├── errors/
     │   └── app.error.ts               # AppError + subclasses
     ├── middlewares/
@@ -47,7 +55,8 @@ backend/
     ├── jobs/
     │   └── reservation-expiry.job.ts
     └── utils/
-        └── logger.util.ts
+        ├── logger.util.ts
+        └── response.util.ts           # sendSuccess / sendError: the only place that calls res.status().json()
 ```
 
 ## Layer responsibilities
@@ -58,61 +67,86 @@ backend/
 | `services` | Business rules and transactions; call repositories | Read `req`/`res`, write SQL, import Prisma models |
 | `repositories` | All database access, one file per table/aggregate | Business decisions, HTTP errors |
 | `mappers` | Convert Prisma records → response DTOs | I/O |
+| `di` | Create every class once and inject its dependencies | Logic, reading requests |
 
 Request flow: `routes → middlewares → controller → service → repository → PostgreSQL`.
 
-## Repository pattern (simple)
-- A repository is a plain exported object of functions, one per table/aggregate. No base classes, no generic repository, no interfaces.
-- Only repositories touch `prisma`.
-- Functions that may run inside a transaction take an optional `db` argument (defaults to `prisma`).
+## Classes and dependency injection
+Controllers, services and repositories are classes. Each receives its dependencies through the constructor (**manual constructor injection**, no DI library, no decorators).
+
+| Rule | Detail |
+|---|---|
+| Constructor injection only | Dependencies are `private readonly` constructor parameters. A class never calls `new` on a dependency and never imports another layer's instance |
+| One DI file per feature | `di/<feature>.container.ts` creates that feature's repository, service and controller once with `new` and exports them as plain constants (one instance per process). No container function, no container type |
+| Depend on interfaces only (DIP) | Every repository, service and controller class implements an interface (`IProductRepository`, `IProductService`, `IProductController`). Constructors and the exported DI constants use only `I…` types, so any layer can be replaced by a fake in tests |
+| Interfaces folder | All interfaces live in `src/interfaces/<feature>/`, one per file: `<feature>.<layer>.interface.ts` (e.g. `interfaces/product/product.service.interface.ts`). Names start with `I` |
+| Concrete classes stay private | Only files in `di/` import concrete classes; every other file imports interfaces or the DI constants |
+| Controller handlers | Arrow-function properties (`list = async (req, res) => {}`) so `this` stays bound when Express calls them |
+| Routes | A plain module router per resource that takes handlers from its DI file: `productRoutes.get('/', productController.list)` |
+| Not injected | `env` (config) and `logger`: read-only, cross-cutting infrastructure, imported directly |
+| Only repositories touch Prisma | DI files pass the shared `prisma` instance into repository constructors |
+| Lifecycle | `db/prisma.client.ts` exports `disconnectDatabase()`; `server.ts` calls it on shutdown |
 
 ```ts
+// interfaces/product/product.repository.interface.ts
+export interface IProductRepository {
+  reserveStock(productId: string, quantity: number, db?: DbClient): Promise<boolean>;
+}
+
 // repositories/product.repository.ts
-import { Prisma } from '@prisma/client';
-
-import { prisma } from '@/db/prisma.client';
-
-type Db = Prisma.TransactionClient | typeof prisma;
-
-export const productRepository = {
-  findAll(db: Db = prisma) {
-    return db.product.findMany({ orderBy: { name: 'asc' } });
-  },
+export class ProductRepository implements IProductRepository {
+  constructor(private readonly prisma: PrismaClient) {}
 
   // Raw SQL: Prisma cannot express "total - reserved >= quantity" atomically.
-  async reserveStock(productId: string, quantity: number, db: Db = prisma): Promise<boolean> {
+  async reserveStock(productId: string, quantity: number, db: DbClient = this.prisma): Promise<boolean> {
     const updated = await db.$executeRaw`
       UPDATE products
       SET reserved = reserved + ${quantity}, updated_at = now()
       WHERE id = ${productId}::uuid AND total - reserved >= ${quantity}`;
     return updated === 1;
-  },
-};
+  }
+}
 ```
 
-- Services own the transaction boundary:
+- Services own the transaction boundary through an injected `ITransactionManager` (an interface whose Prisma class wraps `prisma.$transaction`), so services still never touch Prisma. Repository methods that may run inside a transaction take an optional `db` argument:
 ```ts
 // services/reservation.service.ts
-export const reservationService = {
+export class ReservationService implements IReservationService {
+  constructor(
+    private readonly transactions: ITransactionManager,
+    private readonly productRepository: IProductRepository,
+    private readonly reservationRepository: IReservationRepository,
+  ) {}
+
   async create(userId: string, input: CreateReservationRequest, idempotencyKey: string) {
-    return prisma.$transaction(async (tx) => {
+    return this.transactions.run(async (tx) => {
       for (const item of sortByProductId(input.items)) {      // fixed lock order prevents deadlocks
-        const ok = await productRepository.reserveStock(item.productId, item.quantity, tx);
+        const ok = await this.productRepository.reserveStock(item.productId, item.quantity, tx);
         if (!ok) throw new ConflictError(ErrorCode.OUT_OF_STOCK, `Product ${item.productId} is out of stock`);
       }
-      return reservationRepository.create({ userId, items: input.items, idempotencyKey, expiresAt: getExpiryDate() }, tx);
+      return this.reservationRepository.create({ userId, items: input.items, idempotencyKey, expiresAt: getExpiryDate() }, tx);
     });
-  },
-};
+  }
+}
+```
+
+```ts
+// di/product.container.ts
+const productRepository = new ProductRepository(prisma);
+
+export const productService: IProductService = new ProductService(productRepository);
+
+export const productController: IProductController = new ProductController(productService);
 ```
 
 ## SOLID, kept practical
 | Principle | Rule here |
 |---|---|
-| Single responsibility | Each layer has one job (see the layer table); one file per resource per layer |
-| Open/closed | New error types extend `AppError`; the error middleware never needs a new `if` |
-| Liskov substitution | Repository functions keep one contract: `findById` returns `null` when not found and never throws for "missing" |
-| Interface segregation | Small repositories per table, no "god" repository |
+| Single responsibility | Each layer has one job (see the layer table); one class per resource per layer; DI files only wire |
+| Open/closed | New error types extend `AppError`; the error middleware never needs a new `if`. New resources add classes and a new DI file, not edits to existing classes |
+| Liskov substitution | Every implementation of a repository interface keeps its contract: `findById` returns `null` when not found and never throws for "missing" |
+| Interface segregation | Small repository interfaces per table, no "god" repository |
+| Dependency inversion | Services depend on repository interfaces, never on Prisma; only `di/` files pick concrete classes |
 | Dependency direction | controllers → services → repositories → Prisma. Never skip or reverse a layer |
 
 ## Raw SQL policy
@@ -199,7 +233,8 @@ export const env = envSchema.parse(process.env);
 | Paths | Plural nouns, kebab-case: `/api/products`, `/api/reservations/:id/cancel` |
 | Success body | `{ "data": ... }` |
 | Error body | `{ "error": { "code": "OUT_OF_STOCK", "message": "...", "details": [...] } }` |
-| Status codes | 200 read/update · 201 created · 400 · 401 · 403 · 404 · 409 · 500 |
+| Sending responses | Always through `sendSuccess(res, data, status?)` / `sendError(res, status, error)` from `utils/response.util.ts`, never `res.status().json()` directly. Status codes come from `HttpStatus`, error codes from `ErrorCode` (both typed, so unknown values fail to compile) |
+| Status codes | 200 read/update · 201 created · 400 · 401 · 403 · 404 · 409 · 500 · 503 (readiness check: database down) |
 | Idempotency | `POST /api/reservations` requires an `Idempotency-Key` header (UUID). Same key + same user returns the original reservation |
 | Ownership | Customer queries always filter by `userId` from the token, never from the request body |
 
