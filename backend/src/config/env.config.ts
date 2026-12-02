@@ -5,6 +5,7 @@ const DEFAULT_PORT = 4000;
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production']),
   PORT: z.coerce.number().int().positive().default(DEFAULT_PORT),
+  WEB_ORIGIN: z.url(),
 });
 
 export type Env = z.infer<typeof envSchema>;
