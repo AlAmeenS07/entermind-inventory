@@ -201,6 +201,8 @@ export type CreateReservationRequest = z.infer<typeof createReservationSchema>;
 - `config/env.config.ts` parses `process.env` with Zod at startup. An invalid or missing variable means the process exits with a clear message.
 - No other file reads `process.env`. Import `env` instead.
 - `.env.example` lists every variable with a safe placeholder and is committed. `.env` is git-ignored.
+- **Env vs constants:** env holds secrets and settings that may differ per environment (URLs, ports, token lifetimes, bcrypt cost, cookie name), with safe defaults where possible. Fixed rules and facts stay in `constants/` (password limits, JWT algorithm, token byte size, cookie path, unit conversions).
+- Classes receive env values through their constructor (wired in `di/`), they do not import `env` themselves where avoidable.
 
 ```ts
 const envSchema = z.object({
@@ -208,6 +210,10 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().default(4000),
   DATABASE_URL: z.string().url(),
   JWT_SECRET: z.string().min(32),
+  JWT_ACCESS_EXPIRES_IN_MINUTES: z.coerce.number().int().positive().default(15),
+  REFRESH_TOKEN_EXPIRES_IN_DAYS: z.coerce.number().int().positive().default(7),
+  REFRESH_TOKEN_COOKIE_NAME: z.string().default('refresh_token'),
+  BCRYPT_SALT_ROUNDS: z.coerce.number().int().min(10).max(15).default(12),
   WEB_ORIGIN: z.string().url(),
 });
 export const env = envSchema.parse(process.env);
@@ -222,10 +228,10 @@ export const env = envSchema.parse(process.env);
 | Class | HTTP | Example code |
 |---|---|---|
 | `ValidationError` | 400 | `VALIDATION_FAILED` |
-| `UnauthorizedError` | 401 | `UNAUTHENTICATED` |
+| `UnauthorizedError` | 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
 | `ForbiddenError` | 403 | `FORBIDDEN` |
 | `NotFoundError` | 404 | `RESERVATION_NOT_FOUND` (also used for another user's reservation) |
-| `ConflictError` | 409 | `OUT_OF_STOCK`, `INVALID_STATUS_TRANSITION`, `STOCK_BELOW_RESERVED` |
+| `ConflictError` | 409 | `EMAIL_TAKEN`, `OUT_OF_STOCK`, `INVALID_STATUS_TRANSITION`, `STOCK_BELOW_RESERVED` |
 
 - Services throw `AppError` subclasses. `error.middleware.ts` turns them into responses.
 - Unknown errors: log with the request ID, respond `500 INTERNAL_ERROR`, never leak stack traces.
@@ -244,7 +250,8 @@ export const env = envSchema.parse(process.env);
 
 ## Security
 - Passwords hashed with bcrypt. Secrets only via env.
-- `helmet`, CORS restricted to `WEB_ORIGIN`, JSON bodies parsed with `express.json()` (its built-in 100 kb limit), rate limit on auth routes.
+- `helmet`, CORS restricted to `WEB_ORIGIN`, JSON bodies parsed with `express.json()` (its built-in 100 kb limit). Rate limiting on auth routes is deferred (add before production).
+- Sessions: a JWT access token (HS256, `JWT_ACCESS_EXPIRES_IN_MINUTES`, `Authorization: Bearer`) plus a random refresh token (`REFRESH_TOKEN_EXPIRES_IN_DAYS`) in an `httpOnly`, `SameSite=Strict` cookie on `/api/auth`. Only its SHA-256 hash is stored. `/refresh` returns a new access token and keeps the refresh token; logout revokes it.
 - Never log passwords, tokens or full request bodies.
 
 ## Logging

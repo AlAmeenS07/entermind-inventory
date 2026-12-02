@@ -133,7 +133,8 @@ All responses: success `{ "data": … }`, error `{ "error": { "code", "message",
 |---|---|---|---|
 | POST | `/api/auth/register` | Public | Create a customer account |
 | POST | `/api/auth/login` | Public | Start a session |
-| POST | `/api/auth/logout` | Logged in | End the session |
+| POST | `/api/auth/refresh` | Refresh cookie | New access token (the refresh token is unchanged until it expires or logout) |
+| POST | `/api/auth/logout` | Refresh cookie | End the session (revokes the refresh token, clears the cookie) |
 | GET | `/api/auth/me` | Logged in | Current user and role |
 
 **Customer**
@@ -165,12 +166,14 @@ All responses: success `{ "data": … }`, error `{ "error": { "code", "message",
 |---|---|---|
 | `VALIDATION_FAILED` | 400 | Invalid body, query or header |
 | `UNAUTHENTICATED` | 401 | No or expired session |
+| `INVALID_CREDENTIALS` | 401 | Wrong email or password (one message for both) |
 | `FORBIDDEN` | 403 | Wrong role |
 | `ROUTE_NOT_FOUND` | 404 | No endpoint matches the method and URL |
 | `RESERVATION_NOT_FOUND` | 404 | Missing, or belongs to another customer |
 | `OUT_OF_STOCK` | 409 | Not enough available stock (lists the product) |
 | `RESERVATION_EXPIRED` | 409 | Checkout after `expiresAt` |
 | `INVALID_STATUS_TRANSITION` | 409 | Action on a cancelled/expired reservation |
+| `EMAIL_TAKEN` | 409 | Register with an email that already has an account |
 | `STOCK_BELOW_RESERVED` | 409 | Admin adjustment would drop total below reserved |
 | `PENDING_LIMIT_REACHED` | 409 | Customer already has the maximum pending reservations |
 | `INTERNAL_ERROR` | 500 | Unexpected server bug; the body includes `requestId` to find the log line |
@@ -209,7 +212,7 @@ Design: Ink & Sage palette, tables over cards, fully responsive, accessible (see
 | Area | Goal |
 |---|---|
 | Correctness | Zero oversell, enforced in the database |
-| Security | Hashed passwords, role and ownership checks on every request, validated input, rate-limited auth, no secrets in code |
+| Security | Hashed passwords, role and ownership checks on every request, validated input, short-lived JWT access tokens with revocable refresh tokens, no secrets in code (auth rate limiting deferred) |
 | Reliability | Graceful shutdown; no in-memory state; jobs safe to run on multiple instances |
 | Observability | Structured logs with request IDs; health endpoint |
 | Scalability | Stateless API (horizontal scaling), short transactions, PgBouncer-ready (see `technologies/`) |
@@ -220,7 +223,8 @@ Design: Ink & Sage palette, tables over cards, fully responsive, accessible (see
 |---|---|
 | Real payments | Checkout simulates payment; integration is a production next step |
 | Emails / notifications | Not required by the task |
-| Password reset, refresh tokens | Documented as production improvements |
+| Password reset | Documented as a production improvement |
+| Rate limiting on auth routes | Deferred; add before production |
 | Multiple warehouses, product images, categories | Not required (YAGNI) |
 | Refunds after checkout | Completed is a final state |
 

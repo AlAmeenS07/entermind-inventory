@@ -1,0 +1,14 @@
+import { Router } from 'express';
+
+import { authController, authenticate } from '@/di/auth.container';
+import { validate } from '@/middlewares/validate.middleware';
+import { loginSchema, registerSchema } from '@/schemas/auth.schema';
+
+export const authRoutes = Router();
+
+authRoutes.post('/register', validate({ body: registerSchema }), authController.register);
+authRoutes.post('/login', validate({ body: loginSchema }), authController.login);
+// Refresh and logout use the httpOnly refresh cookie, so they work after the access token expired.
+authRoutes.post('/refresh', authController.refresh);
+authRoutes.post('/logout', authController.logout);
+authRoutes.get('/me', authenticate, authController.me);

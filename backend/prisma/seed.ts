@@ -1,20 +1,19 @@
 // Creates the admin account for local development: `npm run db:seed`.
 // There is no public admin sign-up, so this is the only way an admin is created.
 // Idempotent: running it again updates the admin instead of creating a duplicate.
-import { hash } from 'bcryptjs';
 import { z } from 'zod';
 
-import { BCRYPT_SALT_ROUNDS } from '@/constants/auth.constants';
+import { env } from '@/config/env.config';
+import { PASSWORD_MIN_LENGTH } from '@/constants/auth.constants';
 import { disconnectDatabase, prisma } from '@/db/prisma.client';
 import { Role } from '@/generated/prisma/client';
+import { PasswordService } from '@/services/password.service';
 import { logger } from '@/utils/logger.util';
-
-const MIN_PASSWORD_LENGTH = 8;
 
 // Seed-only settings: kept out of env.config.ts so the API server never requires them.
 const seedEnvSchema = z.object({
   SEED_ADMIN_EMAIL: z.email().transform((email) => email.toLowerCase()),
-  SEED_ADMIN_PASSWORD: z.string().min(MIN_PASSWORD_LENGTH),
+  SEED_ADMIN_PASSWORD: z.string().min(PASSWORD_MIN_LENGTH),
 });
 
 async function seed(): Promise<void> {
@@ -24,7 +23,7 @@ async function seed(): Promise<void> {
   }
   const { SEED_ADMIN_EMAIL: email, SEED_ADMIN_PASSWORD: password } = parsed.data;
 
-  const passwordHash = await hash(password, BCRYPT_SALT_ROUNDS);
+  const passwordHash = await new PasswordService(env.BCRYPT_SALT_ROUNDS).hash(password);
   // Re-running resets the password and role to match .env.
   await prisma.user.upsert({
     where: { email },

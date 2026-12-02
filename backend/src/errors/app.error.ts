@@ -29,3 +29,26 @@ export class ValidationError extends AppError {
 export class NotFoundError extends AppError {
   readonly statusCode = HttpStatus.NOT_FOUND;
 }
+
+// 401: not logged in, or the token/credentials are invalid or expired.
+export class UnauthorizedError extends AppError {
+  readonly statusCode = HttpStatus.UNAUTHORIZED;
+
+  constructor(code: ErrorCode = ErrorCode.UNAUTHENTICATED, message = 'Authentication required') {
+    super(code, message);
+  }
+}
+
+// 403: logged in, but the role is not allowed to do this.
+export class ForbiddenError extends AppError {
+  readonly statusCode = HttpStatus.FORBIDDEN;
+
+  constructor(message = 'You do not have permission to do this') {
+    super(ErrorCode.FORBIDDEN, message);
+  }
+}
+
+// 409: the request is valid but clashes with the current state (e.g. EMAIL_TAKEN, later OUT_OF_STOCK).
+export class ConflictError extends AppError {
+  readonly statusCode = HttpStatus.CONFLICT;
+}
