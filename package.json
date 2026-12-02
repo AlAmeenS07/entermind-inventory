@@ -1,7 +1,9 @@
 {
   "name": "inventory-reservation",
   "private": true,
-  "workspaces": [],
+  "workspaces": [
+    "backend"
+  ],
   "scripts": {
     "check": "biome check --error-on-warnings .",
     "check:fix": "biome check --write .",
