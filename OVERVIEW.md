@@ -224,6 +224,6 @@ Design: Ink & Sage palette, tables over cards, fully responsive, accessible (see
 ## 15. Seed data
 | Account / data | Purpose |
 |---|---|
-| 1 admin account | Admin flows (credentials in README) |
-| 2 customer accounts | Show that customers only see their own reservations |
-| ~10 products | Mixed stock levels, including one with stock 1 for concurrency demos |
+| 1 admin account | Admin flows. Email and password come from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` in `backend/.env` |
+
+Customers register through the app; the admin creates products through the admin screens.

@@ -91,7 +91,7 @@ Each row is one approval step.
 | # | Step | Output |
 |---|---|---|
 | 1 | Repository scaffold | Independent `backend/` and `frontend/` npm projects, each with its own tsconfig, Biome (lint + format), `.env.example` (local PostgreSQL `DATABASE_URL`), `.gitignore` |
-| 2 | Database | Prisma schema, migrations (including CHECK constraints), seed data |
+| 2 | Database | Prisma schema, migrations (including CHECK constraints), admin seed |
 | 3 | API foundation | env config, app/server split, logger, error classes, central error handler, validation middleware |
 | 4 | Auth | Register/login, password hashing, token, `authenticate` and `authorize` middleware |
 | 5 | Products | Customer listing; admin create/update/adjust stock |
