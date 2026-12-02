@@ -31,9 +31,7 @@
             "groups": [
               ":NODE:",
               ":BLANK_LINE:",
-              [":PACKAGE:", "!@inventory/**"],
-              ":BLANK_LINE:",
-              "@inventory/**",
+              ":PACKAGE:",
               ":BLANK_LINE:",
               "@/**",
               ":BLANK_LINE:",

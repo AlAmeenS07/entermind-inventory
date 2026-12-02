@@ -70,7 +70,8 @@ Build each UI pattern once and reuse it everywhere. A feature never re-creates a
 | Layout | `components/layout/` | `app-layout`, `page-header` (title + optional action) |
 | Generic hooks | `hooks/` | `use-countdown.ts`, `use-media-query.ts` |
 | Helpers | `lib/` | `api-client.ts`, `cn.util.ts`, `format.util.ts` |
-| Schemas, types, constants | `@inventory/shared` | Same Zod schemas for forms and the API |
+| Schemas, types | `features/<feature>/` | `<feature>.schema.ts` (form Zod schemas), `<feature>.types.ts` (shapes the API returns, mirroring the backend DTOs) |
+| Constants | `constants/` | `*.constants.ts`, e.g. polling interval, limits used in form hints |
 
 | Rule | Detail |
 |---|---|
@@ -131,7 +132,7 @@ export const useCreateReservationMutation = () => {
 };
 ```
 - Mutations that change stock invalidate `products` and `reservations`.
-- A `PENDING` reservation refetches its status on an interval (constant in `shared/`) until it changes.
+- A `PENDING` reservation refetches its status on an interval (constant in `constants/`) until it changes.
 - Never copy query data into Zustand or `useState`.
 
 ### Zustand rules
@@ -141,7 +142,7 @@ export const useCreateReservationMutation = () => {
 - Checkout flow: create the idempotency key (`crypto.randomUUID()`) when checkout starts, reuse it on every retry, clear it on success.
 
 ### Forms: React Hook Form + Zod
-- Use the **same Zod schema** from `@inventory/shared` with `zodResolver`.
+- Use the feature's own Zod schema (`<feature>.schema.ts`) with `zodResolver`. It mirrors the backend's rules for user experience only; the backend always validates again.
 - Field errors under each input; the submit button is disabled while submitting.
 - Server `400` `details` are mapped back to fields with `setError`; other API errors show one inline message above the form.
 
@@ -149,7 +150,7 @@ export const useCreateReservationMutation = () => {
 - All HTTP calls go through `lib/api-client.ts` and per-feature `*.api.ts` files. Components never call axios or `fetch` directly.
 - The API client unwraps `{ data }` and throws a typed `ApiError` with `code`, `message` and `status`.
 - `401` clears the session and redirects to login.
-- Response types come from `@inventory/shared`, so they are never redefined.
+- Response types come from the feature's `<feature>.types.ts` (one definition per type in the frontend), mirroring the backend DTOs.
 
 ## Routing and access
 - Route guards: `RequireAuth` and `RequireRole role="admin"`.

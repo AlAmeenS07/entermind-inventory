@@ -10,7 +10,6 @@ The core promise: **stock is never oversold**, even when many customers reserve 
 | Frontend | React 19 + Vite + TypeScript + Tailwind CSS |
 | Backend | Node.js 26 + Express 5 + TypeScript |
 | Database | PostgreSQL 17 via Prisma |
-| Shared | Zod schemas, DTO types and constants (`shared/`) |
 | Local run | Locally installed PostgreSQL 17 (connection string in `.env` as `DATABASE_URL`) + npm workspaces. Docker is not required; the README adds an optional one-line `docker run` for PostgreSQL |
 
 ## 2. Roles
@@ -177,7 +176,7 @@ All responses: success `{ "data": … }`, error `{ "error": { "code", "message",
 ## 11. Frontend screens
 | Route | Role | Content |
 |---|---|---|
-| `/login`, `/register` | Public | Forms (React Hook Form + shared Zod schemas) |
+| `/login`, `/register` | Public | Forms (React Hook Form + Zod schemas) |
 | `/products` | Customer | Product table: name, price, available, quantity, "Add to cart" |
 | `/cart` | Customer | Items, quantities, total, "Reserve" (side panel on desktop) |
 | `/reservations` | Customer | My reservations with status and countdown |

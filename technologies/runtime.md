@@ -48,7 +48,7 @@ If a hot product row is locked for ~2 ms per transaction, that row caps at ~500 
 
 ## Why
 - The bottleneck is row-lock time in PostgreSQL, not runtime CPU.
-- One language across the stack lets frontend and backend share types.
+- One language across the stack: the same tools, patterns and Zod validation on both sides.
 - Express 5 forwards rejected promises to the error middleware, so no async wrapper is needed [8].
 - Express is the most widely used Node framework (~20%), so reviewers can read it quickly [7].
 

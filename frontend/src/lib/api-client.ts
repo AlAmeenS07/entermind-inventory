@@ -3,7 +3,7 @@ import axios from 'axios';
 import { env } from '@/config/env.config';
 import { API_TIMEOUT_MS, ClientErrorCode } from '@/constants/api.constants';
 
-// Response shapes sent by the backend (moved to the shared package in a later step).
+// Mirrors the backend's response shapes (backend/src/utils/response.util.ts): update both together.
 type ApiSuccessBody<T> = { data: T };
 type ApiErrorBody = { error: { code: string; message: string; details?: unknown } };
 

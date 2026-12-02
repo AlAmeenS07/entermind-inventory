@@ -1,6 +1,6 @@
 # Frontend: React 19 + Vite
 
-**Decision:** React 19 single-page app built with Vite and TypeScript, using types shared with the API.
+**Decision:** React 19 single-page app built with Vite and TypeScript, using TypeScript types that mirror the API's DTOs.
 
 ## Requirements
 | TASK.md need | Frontend requirement |
@@ -31,7 +31,7 @@
 
 ## Why
 - The most-used frontend framework (44.7%, SO 2025), so reviewers can read it quickly [1].
-- TypeScript end to end: the same DTO types as the API.
+- TypeScript end to end: one language on both sides; the frontend defines its own types mirroring the API's DTOs.
 - Vite gives a fast dev server and an optimised production build with minimal config [2].
 
 ## State management

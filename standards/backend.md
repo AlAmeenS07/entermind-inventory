@@ -49,6 +49,10 @@ backend/
     │   ├── user.repository.ts
     │   ├── product.repository.ts
     │   └── reservation.repository.ts
+    ├── schemas/                       # request validation: Zod schema + z.infer request type
+    │   └── reservation.schema.ts
+    ├── dtos/                          # response DTO types sent to the client
+    │   └── reservation.dto.ts
     ├── mappers/
     │   ├── product.mapper.ts
     │   └── reservation.mapper.ts
@@ -178,12 +182,12 @@ Every database change is a versioned SQL migration committed to git. `prisma db 
 ## DTOs
 | Kind | Where | Rule |
 |---|---|---|
-| Request DTO | `shared/`: Zod schema + `z.infer` type | Validated by `validate.middleware.ts` before the controller runs |
-| Response DTO | `shared/`: TypeScript type | Built only by a mapper; never return Prisma records directly (no password hashes, no internal fields) |
-| Naming | `CreateReservationRequest`, `ReservationResponse` | Same names used by the frontend |
+| Request DTO | `src/schemas/<feature>.schema.ts`: Zod schema + `z.infer` type | Validated by `validate.middleware.ts` before the controller runs |
+| Response DTO | `src/dtos/<feature>.dto.ts`: TypeScript type | Built only by a mapper; never return Prisma records directly (no password hashes, no internal fields) |
+| Naming | `CreateReservationRequest`, `ReservationResponse` | The frontend mirrors these names in its own `*.types.ts`; a contract change updates both apps in the same commit |
 
 ```ts
-// shared/src/reservation.schema.ts
+// backend/src/schemas/reservation.schema.ts
 export const createReservationSchema = z.object({
   items: z.array(z.object({
     productId: z.string().uuid(),
@@ -210,7 +214,7 @@ export const env = envSchema.parse(process.env);
 ```
 
 ## Constants
-- Business values live in `constants/*.constants.ts`, or in `shared/` when the frontend also needs them:
+- Business values live in `constants/*.constants.ts` (the frontend keeps its own copy of the few it needs, e.g. limits for form hints):
   `RESERVATION_TTL_MINUTES = 10`, `EXPIRY_JOB_INTERVAL_MS`, `MAX_ITEMS_PER_RESERVATION`, `Role`, `ReservationStatus`, `ErrorCode`.
 - No literal `10 * 60 * 1000` in a service.
 

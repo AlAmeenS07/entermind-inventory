@@ -22,12 +22,13 @@
 /
 ├── backend/          # Express + Prisma API
 ├── frontend/         # React + Vite app
-├── shared/           # Zod schemas, DTO types, shared constants (@inventory/shared)
 ├── technologies/     # Technology decision records
 ├── standards/        # These rules
 └── README.md
 ```
-npm workspaces link `backend`, `frontend` and `shared`. There are no other monorepo tools.
+npm workspaces link `backend` and `frontend`. There are no other monorepo tools.
+
+No shared package: each app owns its own Zod schemas, DTO/response types and constants (see backend.md and frontend.md). The backend is the source of truth for the API contract; a change to a request or response shape updates both apps in the same commit.
 
 ## File and folder naming
 | Item | Convention | Example |
@@ -42,16 +43,15 @@ npm workspaces link `backend`, `frontend` and `shared`. There are no other monor
 
 Custom React hooks are the exception: `use-<name>.ts` (the `use-` prefix already says what it is).
 
-Common roles: `routes`, `controller`, `service`, `repository`, `mapper`, `schema`, `dto`, `constants`, `middleware`, `job`, `config`, `store`, `api`, `keys`, `page`, `component`, `container`, `interface`.
+Common roles: `routes`, `controller`, `service`, `repository`, `mapper`, `schema`, `dto`, `types`, `constants`, `middleware`, `job`, `config`, `store`, `api`, `keys`, `page`, `component`, `container`, `interface`.
 
 ## Imports
 | Rule | Example |
 |---|---|
 | Use the `@/` alias for anything under `src/` | `import { env } from '@/config/env.config'` |
-| Shared package by name | `import { createReservationSchema } from '@inventory/shared'` |
 | Relative imports only for files in the same folder | `import { mapReservation } from './reservation.mapper'` |
 | Never use `../` | `../../services/x` is not allowed |
-| Order: Node built-ins → packages → `@inventory/shared` → `@/` → `./`, with a blank line between groups | enforced by Biome (organize imports) |
+| Order: Node built-ins → packages → `@/` → `./`, with a blank line between groups | enforced by Biome (organize imports) |
 | Named exports only | No `export default` (except where a tool requires it, e.g. config files) |
 
 ## TypeScript rules

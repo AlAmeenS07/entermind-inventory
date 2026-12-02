@@ -91,17 +91,16 @@ Each row is one approval step.
 | # | Step | Output |
 |---|---|---|
 | 1 | Repository scaffold | npm workspaces, tsconfig, Biome (lint + format), `.env.example` (local PostgreSQL `DATABASE_URL`), `.gitignore` |
-| 2 | Shared package | Zod schemas, DTO types and constants in `shared/` |
-| 3 | Database | Prisma schema, migrations (including CHECK constraints), seed data |
-| 4 | API foundation | env config, app/server split, logger, error classes, central error handler, validation middleware |
-| 5 | Auth | Register/login, password hashing, token, `authenticate` and `authorize` middleware |
-| 6 | Products | Customer listing; admin create/update/adjust stock |
-| 7 | Reservations | Create (transaction + idempotency), list own, cancel, confirm |
-| 8 | Expiry job | Background release of expired reservations (`SKIP LOCKED`) |
-| 9 | Admin reservations | List and filter all reservations |
-| 10 | Web scaffold | Vite, Tailwind theme tokens, router, providers, UI primitives, API client |
-| 11 | Auth UI | Login/register, session store, route guards |
-| 12 | Products + cart UI | Product list, cart store, checkout with idempotency key |
-| 13 | Reservations UI | My reservations, countdown, cancel/confirm |
-| 14 | Admin UI | Inventory management, reservation review |
-| 15 | README | Setup/run instructions and answers to the TASK.md questions |
+| 2 | Database | Prisma schema, migrations (including CHECK constraints), seed data |
+| 3 | API foundation | env config, app/server split, logger, error classes, central error handler, validation middleware |
+| 4 | Auth | Register/login, password hashing, token, `authenticate` and `authorize` middleware |
+| 5 | Products | Customer listing; admin create/update/adjust stock |
+| 6 | Reservations | Create (transaction + idempotency), list own, cancel, confirm |
+| 7 | Expiry job | Background release of expired reservations (`SKIP LOCKED`) |
+| 8 | Admin reservations | List and filter all reservations |
+| 9 | Web scaffold | Vite, Tailwind theme tokens, router, providers, UI primitives, API client |
+| 10 | Auth UI | Login/register, session store, route guards |
+| 11 | Products + cart UI | Product list, cart store, checkout with idempotency key |
+| 12 | Reservations UI | My reservations, countdown, cancel/confirm |
+| 13 | Admin UI | Inventory management, reservation review |
+| 14 | README | Setup/run instructions and answers to the TASK.md questions |
