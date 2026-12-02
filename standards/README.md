@@ -27,7 +27,6 @@
 │   └── shared/       # Zod schemas, DTO types, shared constants (@inventory/shared)
 ├── technologies/     # Technology decision records
 ├── standards/        # These rules
-├── docker-compose.yml
 └── README.md
 ```
 npm workspaces link `apps/*` and `packages/*`. There are no other monorepo tools.
