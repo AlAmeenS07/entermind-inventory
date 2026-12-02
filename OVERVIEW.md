@@ -166,12 +166,15 @@ All responses: success `{ "data": … }`, error `{ "error": { "code", "message",
 | `VALIDATION_FAILED` | 400 | Invalid body, query or header |
 | `UNAUTHENTICATED` | 401 | No or expired session |
 | `FORBIDDEN` | 403 | Wrong role |
+| `ROUTE_NOT_FOUND` | 404 | No endpoint matches the method and URL |
 | `RESERVATION_NOT_FOUND` | 404 | Missing, or belongs to another customer |
 | `OUT_OF_STOCK` | 409 | Not enough available stock (lists the product) |
 | `RESERVATION_EXPIRED` | 409 | Checkout after `expiresAt` |
 | `INVALID_STATUS_TRANSITION` | 409 | Action on a cancelled/expired reservation |
 | `STOCK_BELOW_RESERVED` | 409 | Admin adjustment would drop total below reserved |
 | `PENDING_LIMIT_REACHED` | 409 | Customer already has the maximum pending reservations |
+| `INTERNAL_ERROR` | 500 | Unexpected server bug; the body includes `requestId` to find the log line |
+| `DATABASE_UNAVAILABLE` | 503 | Health check: database not reachable |
 
 ## 11. Frontend screens
 | Route | Role | Content |

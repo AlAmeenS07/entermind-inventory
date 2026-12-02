@@ -13,6 +13,8 @@ export type ApiErrorResponse = {
     code: ErrorCode;
     message: string;
     details?: unknown;
+    // Only on 500 responses: lets a user report the problem and lets us find its log line.
+    requestId?: string;
   };
 };
 

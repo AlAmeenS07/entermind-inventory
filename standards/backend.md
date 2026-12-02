@@ -244,7 +244,7 @@ export const env = envSchema.parse(process.env);
 
 ## Security
 - Passwords hashed with bcrypt. Secrets only via env.
-- `helmet`, CORS restricted to `WEB_ORIGIN`, JSON body limit `100kb`, rate limit on auth routes.
+- `helmet`, CORS restricted to `WEB_ORIGIN`, JSON bodies parsed with `express.json()` (its built-in 100 kb limit), rate limit on auth routes.
 - Never log passwords, tokens or full request bodies.
 
 ## Logging
