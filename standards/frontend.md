@@ -43,10 +43,10 @@ Features stay **flat**: no nested `hooks/`, `components/` folders inside a featu
 | Rule | Detail |
 |---|---|
 | Tokens defined once | Colours, font sizes and radius declared as theme tokens in `styles/globals.css` (`@theme`), values from ui.md |
-| Tokens only | Use `bg-paper`, `text-ink`, `bg-sage`, `text-danger`. No arbitrary values (`text-[#123456]`, `mt-[13px]`) and no default palettes (`indigo-*`, `purple-*`) |
+| Tokens only | Use `bg-paper`, `text-ink`, `bg-sage`, `text-danger`. No arbitrary values (`text-[#123456]`, `mt-[13px]`, blocked by Biome `nursery/noTailwindArbitraryValue`) and no default palettes (`indigo-*`, `purple-*`, removed from the theme so they generate no CSS) |
 | Mobile-first | Base classes for mobile, then `sm:` / `lg:` for larger screens |
 | No `@apply` sprawl | Reuse comes from `components/ui` primitives, not from custom CSS classes |
-| Class order | Sorted automatically by Biome (`useSortedClasses` rule) |
+| Class order | Sorted automatically by Biome (`nursery/useTailwindSortedClasses`; `npm run check:fix` applies it) |
 | Conditional classes | A small `cn()` helper (`clsx` + `tailwind-merge`) in `lib/cn.util.ts` |
 | No inline `style` | Except dynamic values that Tailwind cannot express |
 

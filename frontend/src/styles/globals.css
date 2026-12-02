@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from standards/ui.md (Ink & Sage), declared once.
+ * Each `--x-*: initial` removes Tailwind's defaults for that group, so only these tokens
+ * exist: classes like `bg-indigo-500` or `rounded-xl` simply generate no CSS.
+ */
+@theme {
+  --color-*: initial;
+  --color-ink: #1f2933;
+  --color-paper: #f7f5f0;
+  --color-sage: #3f7d58;
+  --color-danger: #b42318;
+  --color-surface: #ffffff;
+  --color-ink-muted: color-mix(in srgb, var(--color-ink) 65%, transparent);
+  --color-line: color-mix(in srgb, var(--color-ink) 12%, transparent);
+
+  --text-*: initial;
+  --text-meta: 0.875rem;
+  --text-body: 1rem;
+  --text-section: 1.25rem;
+  --text-title: 1.75rem;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+
+  --radius-*: initial;
+  --radius-control: 6px;
+
+  --shadow-*: initial;
+  --shadow-dialog: 0 8px 24px color-mix(in srgb, var(--color-ink) 12%, transparent);
+
+  --container-content: 1100px;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-normal text-body text-ink;
+  }
+
+  /* Visible keyboard focus on every interactive element (ui.md accessibility). */
+  :focus-visible {
+    outline: 2px solid var(--color-sage);
+    outline-offset: 2px;
+  }
+}
