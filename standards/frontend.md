@@ -25,7 +25,7 @@ frontend/src/
 ├── features/
 │   ├── auth/
 │   │   ├── auth.api.ts
-│   │   ├── auth.queries.ts
+│   │   ├── use-login-mutation.ts
 │   │   ├── auth.store.ts
 │   │   ├── login-form.component.tsx
 │   │   └── login.page.tsx
@@ -55,7 +55,7 @@ Features stay **flat**: no nested `hooks/`, `components/` folders inside a featu
 |---|---|
 | One component per file | File name matches: `ProductTable` → `product-table.component.tsx` |
 | Pages are thin | A `*.page.tsx` composes feature components and reads route params. No fetch logic inline |
-| Logic in hooks | Data and side effects live in `*.queries.ts` hooks or small custom hooks |
+| Logic in hooks | Data and side effects live in custom hooks named `use-<name>.ts` (e.g. `use-health-query.ts`) |
 | Props typed explicitly | `type ProductTableProps = { ... }` above the component |
 | No prop drilling beyond 2 levels | Lift to a store (client state) or a query hook (server state) |
 | UI primitives only in `components/ui` | Features do not restyle primitives with one-off colours |
@@ -68,7 +68,7 @@ Build each UI pattern once and reuse it everywhere. A feature never re-creates a
 | UI primitives | `components/ui/` | `button`, `input`, `select`, `field` (label + input + error), `table`, `dialog`, `confirm-dialog` |
 | State views | `components/ui/` | `loading-rows`, `empty-state`, `error-state` (message + retry), used by every data view |
 | Layout | `components/layout/` | `app-layout`, `page-header` (title + optional action) |
-| Generic hooks | `hooks/` | `use-countdown.hook.ts`, `use-media-query.hook.ts` |
+| Generic hooks | `hooks/` | `use-countdown.ts`, `use-media-query.ts` |
 | Helpers | `lib/` | `api-client.ts`, `cn.util.ts`, `format.util.ts` |
 | Schemas, types, constants | `@inventory/shared` | Same Zod schemas for forms and the API |
 
@@ -108,15 +108,18 @@ reservations.page.tsx            # reads data via hooks, composes children
 | Local UI state | `useState` | Dialog open, selected row |
 
 ### TanStack Query rules
-- Each feature has a `*.queries.ts` file with a key factory plus hooks:
+- One hook per file: `use-<name>-query.ts` / `use-<name>-mutation.ts`, exporting `use<Name>Query()` / `use<Name>Mutation()`. The `use-` prefix marks a hook, so these files have no extra role suffix.
+- The feature's query-key factory lives in its first query hook file; when a second hook needs it, it moves to `<feature>.keys.ts` (extract on second use).
 ```ts
+// reservation.keys.ts
 export const reservationKeys = {
   all: ['reservations'] as const,
   mine: () => [...reservationKeys.all, 'mine'] as const,
   detail: (id: string) => [...reservationKeys.all, id] as const,
 };
 
-export const useCreateReservation = () => {
+// use-create-reservation-mutation.ts
+export const useCreateReservationMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: reservationApi.create,
