@@ -76,7 +76,7 @@
   },
   "overrides": [
     {
-      "includes": ["backend/prisma.config.ts"],
+      "includes": ["backend/prisma.config.ts", "frontend/vite.config.ts"],
       "linter": {
         "rules": {
           "style": {
