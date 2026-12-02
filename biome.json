@@ -1,8 +1,12 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
-    "includes": ["**", "!**/dist", "!**/coverage", "!**/*.md"]
+    "includes": ["**", "!**/dist", "!**/coverage", "!**/generated", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,
@@ -12,7 +16,11 @@
     "lineEnding": "lf"
   },
   "javascript": {
-    "formatter": { "quoteStyle": "single", "semicolons": "always", "trailingCommas": "all" }
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always",
+      "trailingCommas": "all"
+    }
   },
   "assist": {
     "actions": {
@@ -53,7 +61,10 @@
         "noEnum": "error",
         "useFilenamingConvention": {
           "level": "error",
-          "options": { "filenameCases": ["kebab-case"], "requireAscii": true }
+          "options": {
+            "filenameCases": ["kebab-case"],
+            "requireAscii": true
+          }
         }
       },
       "correctness": {
@@ -62,5 +73,17 @@
         "noUndeclaredDependencies": "error"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["backend/prisma.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    }
+  ]
 }

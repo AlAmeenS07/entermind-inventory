@@ -1,37 +1,34 @@
+import type { Server } from 'node:http';
+
+import type { Express } from 'express';
+
 import { createApp } from '@/app';
 import { env } from '@/config/env.config';
-import { SHUTDOWN_TIMEOUT_MS } from '@/constants/server.constants';
+import { registerShutdown } from '@/server.shutdown';
+import { healthService } from '@/services/health.service';
 import { logger } from '@/utils/logger.util';
 
-// Express 5 calls this callback on failure too (e.g. port already in use), passing the error.
-const server = createApp().listen(env.PORT, (error) => {
-  if (error) {
-    logger.fatal({ err: error }, 'Server failed to start');
-    process.exit(1);
-  }
-  logger.info({ port: env.PORT }, 'Server listening');
-});
-
-function shutdown(signal: NodeJS.Signals): void {
-  logger.info({ signal }, 'Shutting down: no new requests, finishing open ones');
-
-  // If an open request hangs, do not block the deployment forever.
-  const forceExit = setTimeout(() => {
-    logger.error('Shutdown timed out, forcing exit');
-    process.exit(1);
-  }, SHUTDOWN_TIMEOUT_MS);
-  forceExit.unref();
-
-  server.close((error) => {
-    if (error) {
-      logger.error({ err: error }, 'Error while closing server');
-      process.exitCode = 1;
-      return;
-    }
-    logger.info('Server closed');
+function listen(app: Express, port: number): Promise<Server> {
+  return new Promise((resolve, reject) => {
+    // Express 5 calls this callback on failure too (e.g. port already in use), passing the error.
+    const server = app.listen(port, (error) => (error ? reject(error) : resolve(server)));
   });
 }
 
-// SIGINT = Ctrl+C in the terminal; SIGTERM = how Docker and cloud hosts stop a process.
-process.once('SIGINT', shutdown);
-process.once('SIGTERM', shutdown);
+async function start(): Promise<void> {
+  // 1. Fail fast: without the database no request can succeed, so do not accept traffic.
+  await healthService.checkDatabase();
+  logger.info('Database connected');
+
+  // 2. Accept HTTP requests.
+  const server = await listen(createApp(), env.PORT);
+  logger.info({ port: env.PORT }, 'Server listening');
+
+  // 3. Close everything cleanly on Ctrl+C or when the host stops the process.
+  registerShutdown(server);
+}
+
+start().catch((error: unknown) => {
+  logger.fatal({ err: error }, 'Startup failed');
+  process.exit(1);
+});
