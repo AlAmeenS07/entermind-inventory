@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/coverage", "!**/generated", "!**/*.md"]
+    "includes": ["**", "!**/dist", "!**/coverage", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,
@@ -79,9 +79,14 @@
       }
     }
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "overrides": [
     {
-      "includes": ["backend/prisma.config.ts", "frontend/vite.config.ts"],
+      "includes": ["vite.config.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -90,10 +95,5 @@
         }
       }
     }
-  ],
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
-    }
-  }
+  ]
 }

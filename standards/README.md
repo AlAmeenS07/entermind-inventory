@@ -20,13 +20,14 @@
 ## Repository layout
 ```
 /
-├── backend/          # Express + Prisma API
-├── frontend/         # React + Vite app
+├── backend/          # Express + Prisma API: own package.json, lockfile, node_modules, biome.json, tsconfig.json, .gitignore
+├── frontend/         # React + Vite app: same, fully independent
+├── .gitattributes    # repo-wide Git setting (LF line endings for every file, including docs)
 ├── technologies/     # Technology decision records
 ├── standards/        # These rules
 └── README.md
 ```
-npm workspaces link `backend` and `frontend`. There are no other monorepo tools.
+`backend` and `frontend` are two independent npm projects: nothing is installed or configured at the root. Run every command inside the app's folder (`cd backend && npm run dev`). Shared settings (strict TypeScript options, Biome formatting) are kept identical in both apps by hand.
 
 No shared package: each app owns its own Zod schemas, DTO/response types and constants (see backend.md and frontend.md). The backend is the source of truth for the API contract; a change to a request or response shape updates both apps in the same commit.
 
@@ -68,4 +69,4 @@ Common roles: `routes`, `controller`, `service`, `repository`, `mapper`, `schema
 - Comments explain **why**, not what. No commented-out code.
 - No `console.log`. Use the logger (backend) or nothing (frontend).
 - No dead code, unused exports or unused dependencies.
-- Biome formats and lints; `npm run check` must pass with 0 warnings before a step is reported done.
+- Biome formats and lints; `npm run check` must pass with 0 warnings in every app the step touches before it is reported done.

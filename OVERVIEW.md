@@ -10,7 +10,7 @@ The core promise: **stock is never oversold**, even when many customers reserve 
 | Frontend | React 19 + Vite + TypeScript + Tailwind CSS |
 | Backend | Node.js 26 + Express 5 + TypeScript |
 | Database | PostgreSQL 17 via Prisma |
-| Local run | Locally installed PostgreSQL 17 (connection string in `.env` as `DATABASE_URL`) + npm workspaces. Docker is not required; the README adds an optional one-line `docker run` for PostgreSQL |
+| Local run | Locally installed PostgreSQL 17 (connection string in `backend/.env` as `DATABASE_URL`) + two independent npm projects (`backend/`, `frontend/`). Docker is not required; the README adds an optional one-line `docker run` for PostgreSQL |
 
 ## 2. Roles
 | Role | How the account is created | Can do |
