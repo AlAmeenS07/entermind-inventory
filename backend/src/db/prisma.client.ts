@@ -8,6 +8,7 @@ const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
 
 export const prisma = new PrismaClient({ adapter });
 
+// Called on shutdown so open database connections are closed cleanly.
 export async function disconnectDatabase(): Promise<void> {
   await prisma.$disconnect();
 }

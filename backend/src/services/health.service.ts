@@ -1,8 +1,21 @@
-import { healthRepository } from '@/repositories/health.repository';
+import type { IHealthRepository } from '@/interfaces/health/health.repository.interface';
+import type { IHealthService } from '@/interfaces/health/health.service.interface';
+import { logger } from '@/utils/logger.util';
 
-export const healthService = {
-  // Throws when the database does not answer, so callers can fail fast or report it.
+export class HealthService implements IHealthService {
+  constructor(private readonly healthRepository: IHealthRepository) {}
+
   async checkDatabase(): Promise<void> {
-    await healthRepository.ping();
-  },
-};
+    await this.healthRepository.ping();
+  }
+
+  async isDatabaseUp(): Promise<boolean> {
+    try {
+      await this.healthRepository.ping();
+      return true;
+    } catch (error) {
+      logger.warn({ err: error }, 'Health check: database unreachable');
+      return false;
+    }
+  }
+}
