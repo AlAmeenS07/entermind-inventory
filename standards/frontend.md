@@ -46,7 +46,7 @@ Features stay **flat**: no nested `hooks/`, `components/` folders inside a featu
 | Tokens only | Use `bg-paper`, `text-ink`, `bg-sage`, `text-danger`. No arbitrary values (`text-[#123456]`, `mt-[13px]`) and no default palettes (`indigo-*`, `purple-*`) |
 | Mobile-first | Base classes for mobile, then `sm:` / `lg:` for larger screens |
 | No `@apply` sprawl | Reuse comes from `components/ui` primitives, not from custom CSS classes |
-| Class order | Sorted automatically by `prettier-plugin-tailwindcss` |
+| Class order | Sorted automatically by Biome (`useSortedClasses` rule) |
 | Conditional classes | A small `cn()` helper (`clsx` + `tailwind-merge`) in `lib/cn.util.ts` |
 | No inline `style` | Except dynamic values that Tailwind cannot express |
 

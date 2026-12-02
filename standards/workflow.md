@@ -65,7 +65,7 @@ Commit only after the evaluation is approved.
 - [ ] Naming, folder and import rules followed (`@/` alias, dot-separated file names)
 - [ ] No `any`, magic numbers, `console.log` or dead code
 - [ ] Inputs validated with Zod; errors go through the central error handler
-- [ ] `npm run lint` and `npm run typecheck` pass
+- [ ] `npm run check` and `npm run typecheck` pass
 - [ ] Behaviour checked manually (API request or UI flow)
 - [ ] No secrets in code; new env variables added to `.env.example`
 
@@ -90,7 +90,7 @@ Each row is one approval step.
 
 | # | Step | Output |
 |---|---|---|
-| 1 | Repository scaffold | npm workspaces, tsconfig, ESLint, Prettier, `.env.example` (local PostgreSQL `DATABASE_URL`), `.gitignore` |
+| 1 | Repository scaffold | npm workspaces, tsconfig, Biome (lint + format), `.env.example` (local PostgreSQL `DATABASE_URL`), `.gitignore` |
 | 2 | Shared package | Zod schemas, DTO types and constants in `shared/` |
 | 3 | Database | Prisma schema, migrations (including CHECK constraints), seed data |
 | 4 | API foundation | env config, app/server split, logger, error classes, central error handler, validation middleware |

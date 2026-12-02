@@ -48,7 +48,7 @@ Common roles: `routes`, `controller`, `service`, `repository`, `mapper`, `schema
 | Shared package by name | `import { createReservationSchema } from '@inventory/shared'` |
 | Relative imports only for files in the same folder | `import { mapReservation } from './reservation.mapper'` |
 | Never use `../` | `../../services/x` is not allowed |
-| Order: Node built-ins → packages → `@inventory/shared` → `@/` → `./`, with a blank line between groups | enforced by ESLint |
+| Order: Node built-ins → packages → `@inventory/shared` → `@/` → `./`, with a blank line between groups | enforced by Biome (organize imports) |
 | Named exports only | No `export default` (except where a tool requires it, e.g. config files) |
 
 ## TypeScript rules
@@ -65,4 +65,4 @@ Common roles: `routes`, `controller`, `service`, `repository`, `mapper`, `schema
 - Comments explain **why**, not what. No commented-out code.
 - No `console.log`. Use the logger (backend) or nothing (frontend).
 - No dead code, unused exports or unused dependencies.
-- Prettier formats and ESLint must pass with 0 warnings before a step is reported done.
+- Biome formats and lints; `npm run check` must pass with 0 warnings before a step is reported done.
