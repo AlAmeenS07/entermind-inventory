@@ -10,7 +10,7 @@ The core promise: **stock is never oversold**, even when many customers reserve 
 | Frontend | React 19 + Vite + TypeScript + Tailwind CSS |
 | Backend | Node.js 26 + Express 5 + TypeScript |
 | Database | PostgreSQL 17 via Prisma |
-| Shared | Zod schemas, DTO types and constants (`packages/shared`) |
+| Shared | Zod schemas, DTO types and constants (`shared/`) |
 | Local run | Locally installed PostgreSQL 17 (connection string in `.env` as `DATABASE_URL`) + npm workspaces. Docker is not required; the README adds an optional one-line `docker run` for PostgreSQL |
 
 ## 2. Roles

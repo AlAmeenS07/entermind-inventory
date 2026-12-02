@@ -1,10 +1,10 @@
-# Backend Standards (apps/api)
+# Backend Standards (backend/)
 
 Stack: Node.js 26 · Express 5 · TypeScript · Prisma · PostgreSQL 17 · Zod · pino.
 
 ## Folder structure (layer-based)
 ```
-apps/api/
+backend/
 ├── prisma/
 │   ├── schema.prisma
 │   ├── migrations/
@@ -144,12 +144,12 @@ Every database change is a versioned SQL migration committed to git. `prisma db 
 ## DTOs
 | Kind | Where | Rule |
 |---|---|---|
-| Request DTO | `packages/shared`: Zod schema + `z.infer` type | Validated by `validate.middleware.ts` before the controller runs |
-| Response DTO | `packages/shared`: TypeScript type | Built only by a mapper; never return Prisma records directly (no password hashes, no internal fields) |
+| Request DTO | `shared/`: Zod schema + `z.infer` type | Validated by `validate.middleware.ts` before the controller runs |
+| Response DTO | `shared/`: TypeScript type | Built only by a mapper; never return Prisma records directly (no password hashes, no internal fields) |
 | Naming | `CreateReservationRequest`, `ReservationResponse` | Same names used by the frontend |
 
 ```ts
-// packages/shared/src/reservation.schema.ts
+// shared/src/reservation.schema.ts
 export const createReservationSchema = z.object({
   items: z.array(z.object({
     productId: z.string().uuid(),
@@ -176,7 +176,7 @@ export const env = envSchema.parse(process.env);
 ```
 
 ## Constants
-- Business values live in `constants/*.constants.ts`, or in `packages/shared` when the frontend also needs them:
+- Business values live in `constants/*.constants.ts`, or in `shared/` when the frontend also needs them:
   `RESERVATION_TTL_MINUTES = 10`, `EXPIRY_JOB_INTERVAL_MS`, `MAX_ITEMS_PER_RESERVATION`, `Role`, `ReservationStatus`, `ErrorCode`.
 - No literal `10 * 60 * 1000` in a service.
 

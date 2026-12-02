@@ -1,10 +1,10 @@
-# Frontend Standards (apps/web)
+# Frontend Standards (frontend/)
 
-Stack: React 19 · Vite · TypeScript · React Router · TanStack Query · Zustand · React Hook Form · Zod · Tailwind CSS (theme tokens only, see ui.md).
+Stack: React 19 · Vite · TypeScript · React Router · TanStack Query · Zustand · axios · React Hook Form · Zod · Tailwind CSS (theme tokens only, see ui.md).
 
 ## Folder structure
 ```
-apps/web/src/
+frontend/src/
 ├── main.tsx
 ├── app/
 │   ├── app.router.tsx            # routes + role guards
@@ -15,7 +15,7 @@ apps/web/src/
 ├── constants/
 │   └── routes.constants.ts
 ├── lib/
-│   ├── api-client.ts             # fetch wrapper: base URL, auth header, error parsing
+│   ├── api-client.ts             # axios instance: base URL, auth header, error parsing (interceptors)
 │   └── format.util.ts            # dates, countdown formatting
 ├── components/
 │   ├── ui/                       # small primitives: button, input, select, table, dialog
@@ -128,7 +128,7 @@ export const useCreateReservation = () => {
 };
 ```
 - Mutations that change stock invalidate `products` and `reservations`.
-- A `PENDING` reservation refetches its status on an interval (constant in `packages/shared`) until it changes.
+- A `PENDING` reservation refetches its status on an interval (constant in `shared/`) until it changes.
 - Never copy query data into Zustand or `useState`.
 
 ### Zustand rules
@@ -143,7 +143,7 @@ export const useCreateReservation = () => {
 - Server `400` `details` are mapped back to fields with `setError`; other API errors show one inline message above the form.
 
 ## API client
-- All HTTP calls go through `lib/api-client.ts` and per-feature `*.api.ts` files. Components never call `fetch`.
+- All HTTP calls go through `lib/api-client.ts` and per-feature `*.api.ts` files. Components never call axios or `fetch` directly.
 - The API client unwraps `{ data }` and throws a typed `ApiError` with `code`, `message` and `status`.
 - `401` clears the session and redirects to login.
 - Response types come from `@inventory/shared`, so they are never redefined.
@@ -157,4 +157,4 @@ Every data view handles all four states: **loading**, **error (with retry)**, **
 
 ## Environment
 - Only `VITE_`-prefixed variables, read through `config/env.config.ts` and validated with Zod.
-- `apps/web/.env.example` is committed.
+- `frontend/.env.example` is committed.

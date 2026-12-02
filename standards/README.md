@@ -20,16 +20,14 @@
 ## Repository layout
 ```
 /
-├── apps/
-│   ├── api/          # Express + Prisma backend
-│   └── web/          # React + Vite frontend
-├── packages/
-│   └── shared/       # Zod schemas, DTO types, shared constants (@inventory/shared)
+├── backend/          # Express + Prisma API
+├── frontend/         # React + Vite app
+├── shared/           # Zod schemas, DTO types, shared constants (@inventory/shared)
 ├── technologies/     # Technology decision records
 ├── standards/        # These rules
 └── README.md
 ```
-npm workspaces link `apps/*` and `packages/*`. There are no other monorepo tools.
+npm workspaces link `backend`, `frontend` and `shared`. There are no other monorepo tools.
 
 ## File and folder naming
 | Item | Convention | Example |

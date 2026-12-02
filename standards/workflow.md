@@ -91,7 +91,7 @@ Each row is one approval step.
 | # | Step | Output |
 |---|---|---|
 | 1 | Repository scaffold | npm workspaces, tsconfig, ESLint, Prettier, `.env.example` (local PostgreSQL `DATABASE_URL`), `.gitignore` |
-| 2 | Shared package | Zod schemas, DTO types and constants in `packages/shared` |
+| 2 | Shared package | Zod schemas, DTO types and constants in `shared/` |
 | 3 | Database | Prisma schema, migrations (including CHECK constraints), seed data |
 | 4 | API foundation | env config, app/server split, logger, error classes, central error handler, validation middleware |
 | 5 | Auth | Register/login, password hashing, token, `authenticate` and `authorize` middleware |

@@ -56,6 +56,7 @@ The backend is the source of truth for stock, reservations, status and expiry. T
 | Routing + role guards | React Router |
 | Server state (fetch, cache, refetch, retry) | TanStack Query |
 | Client state (cart, session) | Zustand |
+| HTTP client | axios (interceptors unwrap `{ data }` and handle 401 in one place) |
 | Form validation | Zod (same schemas as the API) |
 
 ## Trade-offs
