@@ -1,0 +1,6 @@
+{
+  // Type-checks everything, including prisma/ (seed, config). tsconfig.json stays build-only (src -> dist).
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": ".", "noEmit": true },
+  "include": ["src", "prisma", "prisma.config.ts"]
+}

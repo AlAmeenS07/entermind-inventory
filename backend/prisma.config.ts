@@ -10,7 +10,8 @@ if (existsSync('.env')) {
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
-  migrations: { path: 'prisma/migrations' },
+  // `prisma db seed` runs this (Prisma 7 no longer seeds automatically after migrate reset).
+  migrations: { path: 'prisma/migrations', seed: 'tsx prisma/seed.ts' },
   // Not env(): it throws when unset, which would break `prisma generate` in CI (no database needed there).
   datasource: { url: process.env.DATABASE_URL },
 });

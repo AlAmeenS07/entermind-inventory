@@ -173,10 +173,10 @@ Every database change is a versioned SQL migration committed to git. `prisma db 
 | No down migrations | Prisma only goes forward. Undo = a new migration that reverses the change |
 | Commit together | `schema.prisma` and its `migrations/<timestamp>_<name>/` folder go in the same commit |
 | Other environments | Only `npx prisma migrate deploy` (applies pending migrations, never generates or resets) |
-| Local reset | `npx prisma migrate reset` (drops the local DB, re-applies all migrations, runs the seed). Never against shared data |
+| Local reset | `npm run db:reset` (drops the local DB and re-applies all migrations), then `npm run db:seed`: Prisma 7 no longer seeds automatically. Never against shared data |
 | Check | `npx prisma migrate status` shows pending/failed migrations. Drift (DB differs from migrations) is fixed with a migration, never by hand |
 | Shadow database | `migrate dev` needs a DB user allowed to create databases (the local `postgres` user is) |
-| Seed | `prisma/seed.ts`, idempotent (`upsert`), run with `npx prisma db seed`. Seed data is not part of migrations |
+| Seed | `prisma/seed.ts`, idempotent (`upsert`), run with `npm run db:seed`. Admin email/password come from `SEED_ADMIN_*` in `.env` (validated with Zod, never hard-coded). Seed data is not part of migrations |
 | Forbidden | `prisma db push`, manual `ALTER TABLE` in psql, editing the `_prisma_migrations` table |
 
 ## DTOs
