@@ -123,11 +123,23 @@ export const reservationService = {
 | One-line comment above every raw query explaining why | Reviewability |
 
 ## Schema and migrations
-- Models in PascalCase singular, mapped to snake_case plural tables: `model Product { ... @@map("products") }`.
-- Fields in camelCase, mapped to snake_case columns: `expiresAt DateTime @map("expires_at")`.
-- Primary keys are UUIDs (non-guessable IDs in URLs).
-- `CHECK` constraints are not supported in `schema.prisma`, so add them by editing the generated migration SQL.
-- Never edit a migration that has already been applied.
+Every database change is a versioned SQL migration committed to git. `prisma db push` is never used.
+
+| Rule | Detail |
+|---|---|
+| Naming | Models PascalCase singular mapped to snake_case plural tables (`@@map("products")`); fields camelCase mapped to snake_case (`@map("expires_at")`) |
+| Keys | UUID primary keys (non-guessable IDs in URLs), `@default(dbgenerated("gen_random_uuid()"))` |
+| Create | `npx prisma migrate dev --create-only --name <snake_case_change>`, review/edit the SQL, then `npx prisma migrate dev` to apply |
+| Hand-written SQL | `CHECK` constraints and partial indexes cannot be written in `schema.prisma`: add them to the migration SQL during the `--create-only` review |
+| Applied = frozen | Never edit or delete a migration that has been applied or committed. Fix forward with a new migration |
+| No down migrations | Prisma only goes forward. Undo = a new migration that reverses the change |
+| Commit together | `schema.prisma` and its `migrations/<timestamp>_<name>/` folder go in the same commit |
+| Other environments | Only `npx prisma migrate deploy` (applies pending migrations, never generates or resets) |
+| Local reset | `npx prisma migrate reset` (drops the local DB, re-applies all migrations, runs the seed). Never against shared data |
+| Check | `npx prisma migrate status` shows pending/failed migrations. Drift (DB differs from migrations) is fixed with a migration, never by hand |
+| Shadow database | `migrate dev` needs a DB user allowed to create databases (the local `postgres` user is) |
+| Seed | `prisma/seed.ts`, idempotent (`upsert`), run with `npx prisma db seed`. Seed data is not part of migrations |
+| Forbidden | `prisma db push`, manual `ALTER TABLE` in psql, editing the `_prisma_migrations` table |
 
 ## DTOs
 | Kind | Where | Rule |
