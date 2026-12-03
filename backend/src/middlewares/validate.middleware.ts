@@ -3,7 +3,7 @@ import type { z } from 'zod';
 
 import { ValidationError } from '@/errors/app.error';
 
-type RequestPart = 'params' | 'query' | 'body';
+type RequestPart = 'headers' | 'params' | 'query' | 'body';
 
 type RequestSchemas = Partial<Record<RequestPart, z.ZodType>>;
 
@@ -14,7 +14,7 @@ export type ValidationIssue = {
   message: string;
 };
 
-const REQUEST_PARTS: RequestPart[] = ['params', 'query', 'body'];
+const REQUEST_PARTS: RequestPart[] = ['headers', 'params', 'query', 'body'];
 
 // Checks the request against the route's Zod schemas before the controller runs.
 // Valid: the parsed values (converted types, unknown fields removed) replace the originals.
@@ -41,8 +41,12 @@ export function validate(schemas: RequestSchemas): RequestHandler {
         continue;
       }
 
+      // Headers are merged, not replaced: the schema lists only the headers this route needs,
+      // and every other header (Authorization, Content-Type…) must stay.
+      const value =
+        part === 'headers' ? { ...req.headers, ...(result.data as object) } : result.data;
       // Express 5 makes req.query a read-only getter, so a plain assignment would fail.
-      Object.defineProperty(req, part, { value: result.data, writable: true, enumerable: true });
+      Object.defineProperty(req, part, { value, writable: true, enumerable: true });
     }
 
     if (issues.length > 0) {

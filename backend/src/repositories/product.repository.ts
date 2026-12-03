@@ -1,5 +1,6 @@
 import { POSTGRES_INT_MAX } from '@/constants/product.constants';
 import { Prisma, type PrismaClient, type Product } from '@/generated/prisma/client';
+import type { DbClient } from '@/interfaces/db/transaction-manager.interface';
 import type {
   CreateProductData,
   IProductRepository,
@@ -42,8 +43,8 @@ export class ProductRepository implements IProductRepository {
     return page;
   }
 
-  async findById(id: string): Promise<Product | null> {
-    const product = await this.prisma.product.findUnique({ where: { id } });
+  async findById(id: string, db: DbClient = this.prisma): Promise<Product | null> {
+    const product = await db.product.findUnique({ where: { id } });
     return product;
   }
 
@@ -81,5 +82,24 @@ export class ProductRepository implements IProductRepository {
         AND total_quantity::bigint + ${delta}::int <= ${POSTGRES_INT_MAX}`;
     const adjusted = updatedRows === 1;
     return adjusted;
+  }
+
+  async reserveStock(
+    productId: string,
+    quantity: number,
+    db: DbClient = this.prisma,
+  ): Promise<number | null> {
+    // The availability check is part of the UPDATE itself. If another transaction holds the row,
+    // this one waits, then re-checks the condition against the committed values: there is no
+    // moment between "is there enough?" and "take it" where another buyer can slip in.
+    const rows = await db.$queryRaw<{ priceMinor: number }[]>`
+      UPDATE products
+      SET reserved_quantity = reserved_quantity + ${quantity}::int, updated_at = now()
+      WHERE id = ${productId}::uuid
+        AND is_active
+        AND total_quantity - reserved_quantity >= ${quantity}::int
+      RETURNING price_minor AS "priceMinor"`;
+    const priceMinor = rows[0]?.priceMinor ?? null;
+    return priceMinor;
   }
 }
