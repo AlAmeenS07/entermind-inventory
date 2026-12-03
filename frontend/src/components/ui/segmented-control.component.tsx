@@ -31,7 +31,8 @@ export function SegmentedControl<T extends string>({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(option.value)}
-              className={`text-meta border-ink min-h-11 flex-1 border-r-2 px-3 font-black tracking-wide uppercase transition-colors duration-150 last:border-r-0 ${
+              // Smaller text and padding below 640px, so four options still fit a 360px screen.
+              className={`text-tag sm:text-meta border-ink min-h-11 min-w-0 flex-1 border-r-2 px-1.5 font-black uppercase transition-colors duration-150 last:border-r-0 sm:px-3 sm:tracking-wide ${
                 selected ? 'bg-ink text-paper' : 'bg-surface text-ink hover:bg-paper'
               }`}
             >

@@ -80,7 +80,7 @@ Tailwind config exposes **only** these tokens. Arbitrary colours (`text-[#...]`)
 | Header | Ink bar with hazard-tape bottom edge: brand mark left (links home); a Cart link with the item count and an Account menu right. The Account menu shows the email (mono) and opens Profile, Cart, Reservations and Sign out (asks for confirmation). Admin screens use the sidebar instead |
 | Products | Card grid (1 / 2 / 3 columns): name, description, price, available count, then "Add to cart", which turns into a quantity stepper once the product is in the cart. Out of stock = muted card with "Out of stock" text and no action |
 | Cart | Full page: a divided list of items (quantity stepper, line total, Remove) and a summary panel with the total and one "Reserve" button. Saved per user in localStorage |
-| My reservations | Divided list: id, items, status, countdown for pending, actions (Confirm / Cancel) |
+| My reservations | Status tabs (Pending / Expired / Cancelled / Completed) in the URL; divided list: status, countdown for pending, items, ref, date, total. Each row opens the reservation page, where Confirm / Cancel live |
 | Admin inventory | Table with inline "Adjust stock" dialog |
 | Admin reservations | Table with status filter (URL search params) |
 
