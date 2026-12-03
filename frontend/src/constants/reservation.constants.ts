@@ -15,3 +15,6 @@ export const ReservationErrorCode = {
 
 // Reservations per page in "My reservations".
 export const RESERVATIONS_PAGE_SIZE = 10;
+
+// Rows per page in the admin reservations table.
+export const ADMIN_RESERVATIONS_PAGE_SIZE = 10;

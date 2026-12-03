@@ -16,6 +16,7 @@ import { HealthStatusPage } from '@/features/health/health-status.page';
 import { AdminProductsPage } from '@/features/products/admin-products.page';
 import { ProductsPage } from '@/features/products/products.page';
 import { ProfilePage } from '@/features/profile/profile.page';
+import { AdminReservationsPage } from '@/features/reservations/admin-reservations.page';
 import { ReservationDetailPage } from '@/features/reservations/reservation-detail.page';
 import { ReservationsPage } from '@/features/reservations/reservations.page';
 
@@ -67,6 +68,7 @@ export const appRouter = createBrowserRouter([
               // /admin has no page of its own: it opens the first section.
               { path: ROUTES.ADMIN, element: <Navigate to={ROUTES.ADMIN_PRODUCTS} replace /> },
               { path: ROUTES.ADMIN_PRODUCTS, element: <AdminProductsPage /> },
+              { path: ROUTES.ADMIN_RESERVATIONS, element: <AdminReservationsPage /> },
             ],
           },
         ],

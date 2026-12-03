@@ -22,7 +22,9 @@ export function SegmentedControl<T extends string>({
       <legend className="text-tag mb-1.5 font-mono font-semibold tracking-widest uppercase">
         {label}
       </legend>
-      <div className="border-ink rounded-control flex border-2">
+      {/* The 2px gaps show the ink background as dividers. When the options do not fit one row
+          (e.g. five on a phone), they wrap and grow to fill each row, so no label is cut off. */}
+      <div className="border-ink bg-ink rounded-control flex flex-wrap gap-0.5 overflow-hidden border-2">
         {options.map((option) => {
           const selected = option.value === value;
           return (
@@ -31,8 +33,8 @@ export function SegmentedControl<T extends string>({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(option.value)}
-              // Smaller text and padding below 640px, so four options still fit a 360px screen.
-              className={`text-tag sm:text-meta border-ink min-h-11 min-w-0 flex-1 border-r-2 px-1.5 font-black uppercase transition-colors duration-150 last:border-r-0 sm:px-3 sm:tracking-wide ${
+              // Smaller text and padding below 640px, so four options still fit one row at 360px.
+              className={`text-tag sm:text-meta min-h-11 shrink-0 grow px-1.5 font-black whitespace-nowrap uppercase transition-colors duration-150 sm:px-3 sm:tracking-wide ${
                 selected ? 'bg-ink text-paper' : 'bg-surface text-ink hover:bg-paper'
               }`}
             >

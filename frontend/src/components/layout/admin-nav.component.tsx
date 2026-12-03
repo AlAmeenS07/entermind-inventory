@@ -7,8 +7,11 @@ type AdminNavProps = {
   onNavigate: () => void;
 };
 
-// Admin sections. Reservations joins this list when its screen exists.
-const ADMIN_NAV_ITEMS = [{ label: 'Products', to: ROUTES.ADMIN_PRODUCTS }] as const;
+// Admin sections.
+const ADMIN_NAV_ITEMS = [
+  { label: 'Products', to: ROUTES.ADMIN_PRODUCTS },
+  { label: 'Reservations', to: ROUTES.ADMIN_RESERVATIONS },
+] as const;
 
 const LINK_BASE =
   'rounded-control flex min-h-11 items-center border-2 px-3 font-black tracking-wide uppercase transition-colors duration-150';

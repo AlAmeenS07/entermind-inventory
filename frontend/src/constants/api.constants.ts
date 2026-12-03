@@ -15,6 +15,7 @@ export const API_PATHS = {
   PRODUCTS: `${API_V1}/products`,
   ADMIN_PRODUCTS: `${API_V1}/admin/products`,
   RESERVATIONS: `${API_V1}/reservations`,
+  ADMIN_RESERVATIONS: `${API_V1}/admin/reservations`,
 } as const;
 
 // A 401 from these is a real answer (wrong password, no session), never a reason to refresh and retry.
