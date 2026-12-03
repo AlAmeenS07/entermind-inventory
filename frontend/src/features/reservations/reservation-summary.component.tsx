@@ -1,6 +1,7 @@
 import { formatDateTime } from '@/lib/format.util';
 import { formatPaise } from '@/lib/money.util';
 
+import { CancelledByAdmin } from './cancelled-by-admin.component';
 import { CancelledBy, type Reservation, ReservationStatus } from './reservation.types';
 import { ReservationActions } from './reservation-actions.component';
 import { ReservationStatusText } from './reservation-status.component';
@@ -15,9 +16,9 @@ function outcomeOf(reservation: Reservation, status: ReservationStatus): string 
   if (status === ReservationStatus.COMPLETED && reservation.completedAt) {
     return `Confirmed on ${formatDateTime(reservation.completedAt)}.`;
   }
+  // A cancel by the admin has its own red message (CancelledByAdmin).
   if (status === ReservationStatus.CANCELLED && reservation.cancelledAt) {
-    const by = reservation.cancelledBy === CancelledBy.ADMIN ? 'by the store' : 'by you';
-    return `Cancelled ${by} on ${formatDateTime(reservation.cancelledAt)}.`;
+    return `Cancelled by you on ${formatDateTime(reservation.cancelledAt)}.`;
   }
   if (status === ReservationStatus.EXPIRED) {
     return 'Time ran out, so the items went back on the shelf.';
@@ -29,6 +30,8 @@ function outcomeOf(reservation: Reservation, status: ReservationStatus): string 
 export function ReservationSummary({ reservation }: ReservationSummaryProps): React.JSX.Element {
   const { status, msLeft } = useReservationCountdown(reservation);
   const isPending = status === ReservationStatus.PENDING;
+  const isCancelledByAdmin =
+    status === ReservationStatus.CANCELLED && reservation.cancelledBy === CancelledBy.ADMIN;
   const outcome = outcomeOf(reservation, status);
 
   return (
@@ -56,6 +59,8 @@ export function ReservationSummary({ reservation }: ReservationSummaryProps): Re
           </p>
           <ReservationActions reservationId={reservation.id} />
         </>
+      ) : isCancelledByAdmin ? (
+        <CancelledByAdmin cancelledAt={reservation.cancelledAt ?? undefined} />
       ) : (
         outcome && <p className="text-meta text-ink-muted">{outcome}</p>
       )}
