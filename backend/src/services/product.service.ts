@@ -1,15 +1,16 @@
 import { ErrorCode } from '@/constants/error-code.constants';
 import { POSTGRES_INT_MAX, ProductStatusFilter } from '@/constants/product.constants';
-import type { AdminProductResponse } from '@/dtos/product.dto';
+import type { AdminProductResponse, ProductListResponse } from '@/dtos/product.dto';
 import { ConflictError, NotFoundError } from '@/errors/app.error';
 import type {
   IProductRepository,
   UpdateProductData,
 } from '@/interfaces/product/product.repository.interface';
 import type { IProductService } from '@/interfaces/product/product.service.interface';
-import { toAdminProductResponse } from '@/mappers/product.mapper';
+import { toAdminProductResponse, toProductResponse } from '@/mappers/product.mapper';
 import type {
   CreateProductRequest,
+  CustomerProductsQuery,
   ListProductsQuery,
   UpdateProductRequest,
 } from '@/schemas/product.schema';
@@ -23,6 +24,23 @@ const IS_ACTIVE_BY_STATUS: Record<ProductStatusFilter, boolean | undefined> = {
 
 export class ProductService implements IProductService {
   constructor(private readonly productRepository: IProductRepository) {}
+
+  async listForCustomer({
+    search,
+    page,
+    limit,
+  }: CustomerProductsQuery): Promise<ProductListResponse> {
+    const result = await this.productRepository.findActive({
+      search,
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+    const response: ProductListResponse = {
+      products: result.products.map(toProductResponse),
+      pagination: { page, limit, total: result.total, totalPages: Math.ceil(result.total / limit) },
+    };
+    return response;
+  }
 
   async listForAdmin({ search, status }: ListProductsQuery): Promise<AdminProductResponse[]> {
     const products = await this.productRepository.findAll({

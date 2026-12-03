@@ -22,7 +22,21 @@ export type ProductFilter = {
   isActive?: boolean;
 };
 
+export type ActiveProductFilter = {
+  // Part of the name, case-insensitive.
+  search?: string;
+  skip: number;
+  take: number;
+};
+
+export type ProductPage = {
+  products: Product[];
+  // All matching products, not only this page.
+  total: number;
+};
+
 export interface IProductRepository {
+  findActive(filter: ActiveProductFilter): Promise<ProductPage>;
   findAll(filter: ProductFilter): Promise<Product[]>;
   // Returns null when no product has this id (never throws for "missing").
   findById(id: string): Promise<Product | null>;

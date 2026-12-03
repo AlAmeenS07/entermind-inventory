@@ -1,24 +1,53 @@
 import { POSTGRES_INT_MAX } from '@/constants/product.constants';
 import { Prisma, type PrismaClient, type Product } from '@/generated/prisma/client';
 import type {
+  ActiveProductFilter,
   CreateProductData,
   IProductRepository,
   ProductFilter,
+  ProductPage,
   UpdateProductData,
 } from '@/interfaces/product/product.repository.interface';
 
 // Prisma's code for "the row to update does not exist".
 const RECORD_NOT_FOUND = 'P2025';
 
+// Prisma turns `contains` into SQL LIKE without escaping, where % means "anything" and _ means
+// "any one character". Escaping them makes a search for "100%" match the text "100%" only.
+function escapeLikePattern(text: string): string {
+  const escaped = text.replace(/[\\%_]/g, '\\$&');
+  return escaped;
+}
+
 export class ProductRepository implements IProductRepository {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async findActive({ search, skip, take }: ActiveProductFilter): Promise<ProductPage> {
+    const where: Prisma.ProductWhereInput = {
+      isActive: true,
+      name: search ? { contains: escapeLikePattern(search), mode: 'insensitive' } : undefined,
+    };
+    // One transaction: the page and the total are read from the same snapshot.
+    const [products, total] = await this.prisma.$transaction([
+      // id breaks ties between equal names, so pages never repeat or skip a product.
+      this.prisma.product.findMany({
+        where,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip,
+        take,
+      }),
+      this.prisma.product.count({ where }),
+    ]);
+    const page: ProductPage = { products, total };
+    return page;
+  }
 
   async findAll({ search, isActive }: ProductFilter): Promise<Product[]> {
     // Undefined conditions are skipped by Prisma, so each filter applies only when given.
     const products = await this.prisma.product.findMany({
       where: {
         isActive,
-        name: search ? { contains: search, mode: 'insensitive' } : undefined,
+        name: search ? { contains: escapeLikePattern(search), mode: 'insensitive' } : undefined,
       },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });

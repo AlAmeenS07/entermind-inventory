@@ -10,6 +10,7 @@ import type {
 } from '@/schemas/product.schema';
 
 export interface IProductController {
+  listForCustomer(req: Request, res: Response): Promise<void>;
   listForAdmin(
     req: Request<unknown, unknown, unknown, ListProductsQuery>,
     res: Response,

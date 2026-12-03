@@ -1,4 +1,4 @@
-import type { AdminProductResponse } from '@/dtos/product.dto';
+import type { AdminProductResponse, ProductResponse } from '@/dtos/product.dto';
 import type { Product } from '@/generated/prisma/client';
 
 export function toAdminProductResponse(product: Product): AdminProductResponse {
@@ -13,6 +13,17 @@ export function toAdminProductResponse(product: Product): AdminProductResponse {
     isActive: product.isActive,
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
+  };
+  return response;
+}
+
+export function toProductResponse(product: Product): ProductResponse {
+  const response: ProductResponse = {
+    id: product.id,
+    name: product.name,
+    description: product.description,
+    priceMinor: product.priceMinor,
+    availableQuantity: product.totalQuantity - product.reservedQuantity,
   };
   return response;
 }

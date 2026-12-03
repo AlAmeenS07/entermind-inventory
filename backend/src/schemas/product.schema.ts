@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '@/constants/pagination.constants';
 import {
   POSTGRES_INT_MAX,
   PRODUCT_DESCRIPTION_MAX_LENGTH,
@@ -15,17 +16,29 @@ const priceMinorSchema = z.number().int().min(0).max(POSTGRES_INT_MAX);
 export const productIdParamsSchema = z.object({ id: z.uuid() });
 export type ProductIdParams = z.infer<typeof productIdParamsSchema>;
 
-// GET /admin/products?search=key&status=active. Both optional; an empty search means "no search".
+// Optional name search for both product lists; an empty or blank search means "no search".
+const searchSchema = z
+  .string()
+  .trim()
+  .max(PRODUCT_NAME_MAX_LENGTH)
+  .optional()
+  .transform((search) => search || undefined);
+
+// GET /admin/products?search=key&status=active
 export const listProductsQuerySchema = z.object({
-  search: z
-    .string()
-    .trim()
-    .max(PRODUCT_NAME_MAX_LENGTH)
-    .optional()
-    .transform((search) => search || undefined),
+  search: searchSchema,
   status: z.enum(ProductStatusFilter).default(ProductStatusFilter.ALL),
 });
 export type ListProductsQuery = z.infer<typeof listProductsQuerySchema>;
+
+// GET /products?search=mouse&page=2&limit=20 (customer catalogue)
+export const customerProductsQuerySchema = z.object({
+  search: searchSchema,
+  // Query values arrive as text, so they are converted to numbers first.
+  page: z.coerce.number().int().min(1).default(DEFAULT_PAGE),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+});
+export type CustomerProductsQuery = z.infer<typeof customerProductsQuerySchema>;
 
 export const createProductSchema = z.object({
   name: nameSchema,

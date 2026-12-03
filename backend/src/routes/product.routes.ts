@@ -8,11 +8,22 @@ import { validate } from '@/middlewares/validate.middleware';
 import {
   adjustStockSchema,
   createProductSchema,
+  customerProductsQuerySchema,
   listProductsQuerySchema,
   productIdParamsSchema,
   updateProductSchema,
   updateProductStatusSchema,
 } from '@/schemas/product.schema';
+
+export const productRoutes = Router();
+
+// Customer catalogue: any signed-in user (401 without a valid token).
+productRoutes.get(
+  '/',
+  authenticate,
+  validate({ query: customerProductsQuerySchema }),
+  productController.listForCustomer,
+);
 
 export const adminProductRoutes = Router();
 
