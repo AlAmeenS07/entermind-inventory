@@ -7,6 +7,9 @@ type ConfirmDialogProps = {
   title: string;
   message: string;
   confirmLabel: string;
+  // The button that closes without acting. Rename it when "Cancel" would be confusing,
+  // e.g. "Keep it" next to "Cancel reservation".
+  cancelLabel?: string;
   // Shown on the confirm button while the action runs, e.g. "Signing out…".
   pendingLabel: string;
   isPending: boolean;
@@ -20,6 +23,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  cancelLabel = 'Cancel',
   pendingLabel,
   isPending,
   onConfirm,
@@ -30,7 +34,7 @@ export function ConfirmDialog({
       <p className="text-ink-muted">{message}</p>
       <DialogActions>
         <Button variant="secondary" onClick={onCancel} disabled={isPending}>
-          Cancel
+          {cancelLabel}
         </Button>
         <Button onClick={onConfirm} disabled={isPending}>
           {isPending ? pendingLabel : confirmLabel}

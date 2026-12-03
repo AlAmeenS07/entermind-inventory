@@ -14,6 +14,7 @@ export const API_PATHS = {
   AUTH_ME: `${API_V1}/auth/me`,
   PRODUCTS: `${API_V1}/products`,
   ADMIN_PRODUCTS: `${API_V1}/admin/products`,
+  RESERVATIONS: `${API_V1}/reservations`,
 } as const;
 
 // A 401 from these is a real answer (wrong password, no session), never a reason to refresh and retry.
@@ -31,3 +32,6 @@ export const ClientErrorCode = {
   UNEXPECTED_RESPONSE: 'UNEXPECTED_RESPONSE',
   UNKNOWN: 'UNKNOWN',
 } as const;
+
+// "Not found" never changes on a retry, so queries do not retry it.
+export const HTTP_NOT_FOUND = 404;

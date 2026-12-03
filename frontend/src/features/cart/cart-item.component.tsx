@@ -8,10 +8,17 @@ type CartItemProps = {
   item: CartItemData;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
+  // Why the last reserve failed because of this line, e.g. "Only 2 left…".
+  problem?: string;
 };
 
 // One cart line. On phones: name and line total on top, stepper and Remove below.
-export function CartItem({ item, onQuantityChange, onRemove }: CartItemProps): React.JSX.Element {
+export function CartItem({
+  item,
+  onQuantityChange,
+  onRemove,
+  problem,
+}: CartItemProps): React.JSX.Element {
   const lineTotal = formatPaise(item.priceMinor * item.quantity);
 
   return (
@@ -20,7 +27,12 @@ export function CartItem({ item, onQuantityChange, onRemove }: CartItemProps): R
         <div className="flex flex-col gap-1">
           <p className="font-semibold">{item.name}</p>
           <p className="text-meta text-ink-muted font-mono">{formatPaise(item.priceMinor)} each</p>
-          {item.quantity >= item.availableQuantity && (
+          {problem && (
+            <p role="alert" className="text-danger text-meta font-semibold">
+              {problem}
+            </p>
+          )}
+          {!problem && item.quantity >= item.availableQuantity && (
             <p className="text-tag text-ink-muted font-mono tracking-widest uppercase">
               Only {item.availableQuantity} available
             </p>

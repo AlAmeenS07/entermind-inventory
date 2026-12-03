@@ -112,8 +112,13 @@ export async function apiGet<T>(path: string, params?: QueryParams): Promise<T> 
   return response.data.data;
 }
 
-export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
-  const response = await apiClient.post<ApiSuccessBody<T>>(path, body);
+// headers: extra request headers, e.g. the Idempotency-Key of a checkout.
+export async function apiPost<T>(
+  path: string,
+  body?: unknown,
+  headers?: Record<string, string>,
+): Promise<T> {
+  const response = await apiClient.post<ApiSuccessBody<T>>(path, body, { headers });
   return response.data.data;
 }
 

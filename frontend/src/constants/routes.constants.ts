@@ -5,6 +5,7 @@ export const ROUTES = {
   HOME: '/',
   CART: '/cart',
   RESERVATIONS: '/reservations',
+  RESERVATION_DETAIL: '/reservations/:id',
   PROFILE: '/profile',
   LOGIN: '/login',
   REGISTER: '/register',
@@ -19,3 +20,9 @@ export const ROLE_HOME: Record<Role, string> = {
   [Role.CUSTOMER]: ROUTES.HOME,
   [Role.ADMIN]: ROUTES.ADMIN_PRODUCTS,
 };
+
+// /reservations/:id with a real id, for links and navigation.
+export function reservationPath(id: string): string {
+  const path = ROUTES.RESERVATION_DETAIL.replace(':id', id);
+  return path;
+}

@@ -1,9 +1,16 @@
 import { Button } from '@/components/ui/button.component';
+import { RESERVATION_HOLD_MINUTES } from '@/constants/reservation.constants';
 import { formatPaise } from '@/lib/money.util';
 
 type CartSummaryProps = {
   totalQuantity: number;
   totalMinor: number;
+  onReserve: () => void;
+  isReserving: boolean;
+  // Why the last reserve failed, when no single line explains it (e.g. no connection).
+  error: string | null;
+  // The same cart can be sent again safely (same checkout key), so the button says so.
+  canRetry: boolean;
   onClear: () => void;
 };
 
@@ -11,6 +18,10 @@ type CartSummaryProps = {
 export function CartSummary({
   totalQuantity,
   totalMinor,
+  onReserve,
+  isReserving,
+  error,
+  canRetry,
   onClear,
 }: CartSummaryProps): React.JSX.Element {
   return (
@@ -31,9 +42,18 @@ export function CartSummary({
         </div>
       </dl>
       <p className="text-meta text-ink-muted">
-        Stock and prices are checked again when you reserve.
+        Reserving holds the items for {RESERVATION_HOLD_MINUTES} minutes while you confirm. Stock
+        and prices are checked again now.
       </p>
-      <Button variant="secondary" onClick={onClear}>
+      {error && (
+        <p role="alert" className="text-danger text-meta font-semibold">
+          {error}
+        </p>
+      )}
+      <Button onClick={onReserve} disabled={isReserving}>
+        {isReserving ? 'Reserving…' : canRetry ? 'Try again' : 'Reserve'}
+      </Button>
+      <Button variant="secondary" onClick={onClear} disabled={isReserving}>
         Empty cart
       </Button>
     </aside>

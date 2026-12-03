@@ -9,15 +9,29 @@ import { ROUTES } from '@/constants/routes.constants';
 import { CartItem } from './cart-item.component';
 import { CartSummary } from './cart-summary.component';
 import { useCart } from './use-cart';
+import { useReserveCart } from './use-reserve-cart';
 
 // The signed-in customer's cart, saved in this browser (localStorage).
 export function CartPage(): React.JSX.Element {
   const cart = useCart();
+  const checkout = useReserveCart();
   const [confirmClear, setConfirmClear] = useState(false);
 
   const clear = (): void => {
+    checkout.reset();
     cart.clear();
     setConfirmClear(false);
+  };
+
+  // A changed cart is a new checkout: the last failure no longer applies.
+  const changeQuantity = (productId: string, quantity: number): void => {
+    checkout.reset();
+    cart.setQuantity(productId, quantity);
+  };
+
+  const remove = (productId: string): void => {
+    checkout.reset();
+    cart.remove(productId);
   };
 
   return (
@@ -38,14 +52,23 @@ export function CartPage(): React.JSX.Element {
               <CartItem
                 key={item.productId}
                 item={item}
-                onQuantityChange={(quantity) => cart.setQuantity(item.productId, quantity)}
-                onRemove={() => cart.remove(item.productId)}
+                onQuantityChange={(quantity) => changeQuantity(item.productId, quantity)}
+                onRemove={() => remove(item.productId)}
+                problem={
+                  checkout.lineProblem?.productId === item.productId
+                    ? checkout.lineProblem.message
+                    : undefined
+                }
               />
             ))}
           </ul>
           <CartSummary
             totalQuantity={cart.totalQuantity}
             totalMinor={cart.totalMinor}
+            onReserve={checkout.reserve}
+            isReserving={checkout.isReserving}
+            error={checkout.error}
+            canRetry={checkout.canRetry}
             onClear={() => setConfirmClear(true)}
           />
         </div>

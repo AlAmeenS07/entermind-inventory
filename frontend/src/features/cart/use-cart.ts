@@ -16,6 +16,10 @@ type CartControls = {
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
+  setAvailable: (productId: string, availableQuantity: number) => void;
+  // The same key for every attempt to reserve this cart; a changed cart gets a new one.
+  checkoutKey: () => string;
+  clearCheckoutKey: () => void;
 };
 
 // The signed-in user's cart, with actions that already know whose cart it is.
@@ -26,6 +30,9 @@ export function useCart(): CartControls {
   const setItemQuantity = useCartStore((state) => state.setQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
   const clearCart = useCartStore((state) => state.clearCart);
+  const setItemAvailable = useCartStore((state) => state.setAvailable);
+  const getCheckoutKey = useCartStore((state) => state.getCheckoutKey);
+  const clearKey = useCartStore((state) => state.clearCheckoutKey);
 
   const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalMinor = items.reduce((sum, item) => sum + item.priceMinor * item.quantity, 0);
@@ -38,5 +45,9 @@ export function useCart(): CartControls {
     setQuantity: (productId, quantity) => setItemQuantity(userId, productId, quantity),
     remove: (productId) => removeItem(userId, productId),
     clear: () => clearCart(userId),
+    setAvailable: (productId, availableQuantity) =>
+      setItemAvailable(userId, productId, availableQuantity),
+    checkoutKey: () => getCheckoutKey(userId),
+    clearCheckoutKey: () => clearKey(userId),
   };
 }

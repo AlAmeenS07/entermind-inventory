@@ -16,6 +16,7 @@ import { HealthStatusPage } from '@/features/health/health-status.page';
 import { AdminProductsPage } from '@/features/products/admin-products.page';
 import { ProductsPage } from '@/features/products/products.page';
 import { ProfilePage } from '@/features/profile/profile.page';
+import { ReservationDetailPage } from '@/features/reservations/reservation-detail.page';
 import { ReservationsPage } from '@/features/reservations/reservations.page';
 
 export const appRouter = createBrowserRouter([
@@ -44,6 +45,7 @@ export const appRouter = createBrowserRouter([
               { path: ROUTES.HOME, element: <ProductsPage /> },
               { path: ROUTES.CART, element: <CartPage /> },
               { path: ROUTES.RESERVATIONS, element: <ReservationsPage /> },
+              { path: ROUTES.RESERVATION_DETAIL, element: <ReservationDetailPage /> },
               { path: ROUTES.PROFILE, element: <ProfilePage /> },
             ],
           },
