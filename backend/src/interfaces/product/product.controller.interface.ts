@@ -1,0 +1,25 @@
+import type { Request, Response } from 'express';
+
+import type {
+  CreateProductRequest,
+  ListProductsQuery,
+  ProductIdParams,
+  UpdateProductRequest,
+  UpdateProductStatusRequest,
+} from '@/schemas/product.schema';
+
+export interface IProductController {
+  listForAdmin(
+    req: Request<unknown, unknown, unknown, ListProductsQuery>,
+    res: Response,
+  ): Promise<void>;
+  create(req: Request<unknown, unknown, CreateProductRequest>, res: Response): Promise<void>;
+  update(
+    req: Request<ProductIdParams, unknown, UpdateProductRequest>,
+    res: Response,
+  ): Promise<void>;
+  updateStatus(
+    req: Request<ProductIdParams, unknown, UpdateProductStatusRequest>,
+    res: Response,
+  ): Promise<void>;
+}
