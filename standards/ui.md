@@ -67,7 +67,7 @@ Tailwind config exposes **only** these tokens. Arbitrary colours (`text-[#...]`)
 | Soft linear/radial gradients, glows, glassmorphism, blur | Flat colour; hard-edged patterns only (hazard tape) |
 | Soft, blurred drop shadows, floating cards | Hard offset ink shadows |
 | Rounded-2xl cards, pastel tints | Square edges, 2px ink borders |
-| Card grids for every list | Tables or divided lists |
+| Card grids for lists of records | Tables or divided lists. The customer catalogue is the one card grid |
 | Pill badges / coloured labels everywhere | Mono text labels; colour only for meaning, e.g. "Pending · 08:42 left" |
 | Illustrations, stock photos, decorative icons, emojis | Big type, numbers and stamps |
 | Multiple accent colours, purple/indigo defaults | One accent: signal orange |
@@ -77,9 +77,9 @@ Tailwind config exposes **only** these tokens. Arbitrary colours (`text-[#...]`)
 ## Layout and components
 | Screen | Layout |
 |---|---|
-| Header | Ink bar with hazard-tape bottom edge: brand mark left; nav links; user (mono) + sign out right (asks for confirmation). On mobile, nav collapses into a simple menu |
-| Products | Table: name · available · quantity input · add. Out of stock = muted row with "Out of stock" text |
-| Cart | Side panel on desktop, full page on mobile; items, quantities, one "Reserve" button |
+| Header | Ink bar with hazard-tape bottom edge: brand mark left (links home); a Cart link with the item count and an Account menu right. The Account menu shows the email (mono) and opens Profile, Cart, Reservations and Sign out (asks for confirmation). Admin screens use the sidebar instead |
+| Products | Card grid (1 / 2 / 3 columns): name, description, price, available count, then "Add to cart", which turns into a quantity stepper once the product is in the cart. Out of stock = muted card with "Out of stock" text and no action |
+| Cart | Full page: a divided list of items (quantity stepper, line total, Remove) and a summary panel with the total and one "Reserve" button. Saved per user in localStorage |
 | My reservations | Divided list: id, items, status, countdown for pending, actions (Confirm / Cancel) |
 | Admin inventory | Table with inline "Adjust stock" dialog |
 | Admin reservations | Table with status filter (URL search params) |
@@ -91,7 +91,7 @@ Tailwind config exposes **only** these tokens. Arbitrary colours (`text-[#...]`)
 ## States
 | State | Look |
 |---|---|
-| Loading | Skeleton rows in the same table shape (no spinners over whole pages) |
+| Loading | Skeletons in the same shape as the content: rows for tables, cards for the catalogue (no spinners over whole pages) |
 | Empty | One sentence + one action: "No reservations yet. Browse products." |
 | Error | Danger-coloured message + "Try again" button |
 | Expired / cancelled | Muted text, no actions |

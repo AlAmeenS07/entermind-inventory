@@ -1,0 +1,10 @@
+// One cart line. Name, price and the available count are a snapshot from when the product was
+// last added, for display only: the server checks the real stock and price when reserving.
+export type CartItem = {
+  productId: string;
+  name: string;
+  // Integer paise.
+  priceMinor: number;
+  availableQuantity: number;
+  quantity: number;
+};

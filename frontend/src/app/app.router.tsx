@@ -11,9 +11,12 @@ import { AdminLoginPage } from '@/features/auth/admin-login.page';
 import { Role } from '@/features/auth/auth.types';
 import { LoginPage } from '@/features/auth/login.page';
 import { RegisterPage } from '@/features/auth/register.page';
+import { CartPage } from '@/features/cart/cart.page';
 import { HealthStatusPage } from '@/features/health/health-status.page';
 import { AdminProductsPage } from '@/features/products/admin-products.page';
 import { ProductsPage } from '@/features/products/products.page';
+import { ProfilePage } from '@/features/profile/profile.page';
+import { ReservationsPage } from '@/features/reservations/reservations.page';
 
 export const appRouter = createBrowserRouter([
   { path: ROUTES.HEALTH, element: <HealthStatusPage /> },
@@ -35,7 +38,15 @@ export const appRouter = createBrowserRouter([
       {
         element: <RequireRole role={Role.CUSTOMER} />,
         children: [
-          { element: <AppLayout />, children: [{ path: ROUTES.HOME, element: <ProductsPage /> }] },
+          {
+            element: <AppLayout />,
+            children: [
+              { path: ROUTES.HOME, element: <ProductsPage /> },
+              { path: ROUTES.CART, element: <CartPage /> },
+              { path: ROUTES.RESERVATIONS, element: <ReservationsPage /> },
+              { path: ROUTES.PROFILE, element: <ProfilePage /> },
+            ],
+          },
         ],
       },
     ],

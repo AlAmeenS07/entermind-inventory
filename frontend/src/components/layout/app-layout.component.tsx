@@ -1,23 +1,24 @@
-import { Outlet } from 'react-router';
+import { Link, Outlet } from 'react-router';
 
-import { useAuthStore } from '@/features/auth/auth.store';
-import { SignOutButton } from '@/features/auth/sign-out-button.component';
+import { ROUTES } from '@/constants/routes.constants';
 
+import { AccountMenu } from './account-menu.component';
 import { BrandMark } from './brand-mark.component';
+import { CartLink } from './cart-link.component';
 
-// Customer frame (ui.md header): an ink bar with the logo left, user and sign out right,
-// then a hazard-tape edge.
+// Customer frame (ui.md header): an ink bar with the logo left, the cart and the account menu
+// right, then a hazard-tape edge.
 export function AppLayout(): React.JSX.Element {
-  const email = useAuthStore((state) => state.user?.email);
-
   return (
     <>
       <header className="bg-ink text-paper">
         <div className="max-w-content mx-auto flex items-center justify-between gap-4 px-4 py-3">
-          <BrandMark onDark />
-          <div className="flex items-center gap-4">
-            <span className="text-meta hidden font-mono sm:inline">{email}</span>
-            <SignOutButton />
+          <Link to={ROUTES.HOME}>
+            <BrandMark onDark />
+          </Link>
+          <div className="flex items-center gap-3">
+            <CartLink />
+            <AccountMenu />
           </div>
         </div>
         <div className="hazard-tape h-1.5" aria-hidden="true" />

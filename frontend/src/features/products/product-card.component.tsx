@@ -1,3 +1,4 @@
+import { AddToCart } from '@/features/cart/add-to-cart.component';
 import { formatPaise } from '@/lib/money.util';
 
 import type { Product } from './product.types';
@@ -6,8 +7,8 @@ type ProductCardProps = {
   product: Product;
 };
 
-// One catalogue item: name and description on top, price and availability on a ruled footer.
-// Out of stock = muted card with "Out of stock" text (ui.md).
+// One catalogue item: name and description on top; price, availability and the cart action on a
+// ruled footer. Out of stock = muted card with "Out of stock" text and no action (ui.md).
 export function ProductCard({ product }: ProductCardProps): React.JSX.Element {
   const isOutOfStock = product.availableQuantity === 0;
 
@@ -23,15 +24,18 @@ export function ProductCard({ product }: ProductCardProps): React.JSX.Element {
           <p className="text-meta text-ink-muted line-clamp-2">{product.description}</p>
         )}
       </div>
-      <div className="border-line mt-auto flex items-baseline justify-between gap-4 border-t pt-4">
-        <p className="text-section font-mono font-black">{formatPaise(product.priceMinor)}</p>
-        <p
-          className={`text-tag font-mono font-semibold tracking-widest whitespace-nowrap uppercase ${
-            isOutOfStock ? 'text-ink-muted' : 'text-sage'
-          }`}
-        >
-          {isOutOfStock ? 'Out of stock' : `${product.availableQuantity} available`}
-        </p>
+      <div className="border-line mt-auto flex flex-col gap-4 border-t pt-4">
+        <div className="flex items-baseline justify-between gap-4">
+          <p className="text-section font-mono font-black">{formatPaise(product.priceMinor)}</p>
+          <p
+            className={`text-tag font-mono font-semibold tracking-widest whitespace-nowrap uppercase ${
+              isOutOfStock ? 'text-ink-muted' : 'text-sage'
+            }`}
+          >
+            {isOutOfStock ? 'Out of stock' : `${product.availableQuantity} available`}
+          </p>
+        </div>
+        {!isOutOfStock && <AddToCart product={product} />}
       </div>
     </article>
   );
