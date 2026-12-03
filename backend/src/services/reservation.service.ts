@@ -1,5 +1,8 @@
 import { ErrorCode } from '@/constants/error-code.constants';
-import { RESERVATION_TTL_MINUTES } from '@/constants/reservation.constants';
+import {
+  EXPIRY_SWEEP_BATCH_SIZE,
+  RESERVATION_TTL_MINUTES,
+} from '@/constants/reservation.constants';
 import type { ReservationListResponse, ReservationResponse } from '@/dtos/reservation.dto';
 import { ConflictError, NotFoundError } from '@/errors/app.error';
 import { DuplicateIdempotencyKeyError } from '@/errors/duplicate-idempotency-key.error';
@@ -25,6 +28,21 @@ type RequestedItem = CreateReservationRequest['items'][number];
 // then queue one after the other instead of each waiting for the other forever (a deadlock).
 function sortByProductId<T extends { productId: string }>(items: T[]): T[] {
   const sorted = [...items].sort((a, b) => a.productId.localeCompare(b.productId));
+  return sorted;
+}
+
+// One total per product, sorted by id: an expiry run releases each product once, in the same
+// lock order as everything else.
+function totalsByProduct(
+  items: { productId: string; quantity: number }[],
+): { productId: string; quantity: number }[] {
+  const totals = new Map<string, number>();
+  for (const item of items) {
+    totals.set(item.productId, (totals.get(item.productId) ?? 0) + item.quantity);
+  }
+  const sorted = sortByProductId(
+    [...totals].map(([productId, quantity]) => ({ productId, quantity })),
+  );
   return sorted;
 }
 
@@ -147,6 +165,30 @@ export class ReservationService implements IReservationService {
     }
     const response = await this.explainUnchanged(id, ReservationStatus.CANCELLED);
     return response;
+  }
+
+  // Called by the expiry job. Expires one batch of overdue reservations and gives their stock
+  // back, all in one transaction. Returns how many were expired.
+  async expireOverdue(): Promise<number> {
+    const expiredCount = await this.transactions.run(async (tx) => {
+      const batch = await this.reservationRepository.lockOverdue(EXPIRY_SWEEP_BATCH_SIZE, tx);
+      if (batch.reservationIds.length === 0) {
+        return 0;
+      }
+      const expired = await this.reservationRepository.markExpired(batch.reservationIds, tx);
+      // The rows are locked by this transaction, so every one must change. If not, roll back
+      // rather than release stock for a reservation that did not expire.
+      if (expired !== batch.reservationIds.length) {
+        throw new Error(
+          `Expected to expire ${batch.reservationIds.length} reservations, expired ${expired}`,
+        );
+      }
+      for (const total of totalsByProduct(batch.items)) {
+        await this.productRepository.releaseStock(total.productId, total.quantity, tx);
+      }
+      return expired;
+    });
+    return expiredCount;
   }
 
   // Someone else's reservation answers 404 like a missing one, so ids of other users' reservations

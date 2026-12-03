@@ -9,6 +9,7 @@ import type { DbClient } from '@/interfaces/db/transaction-manager.interface';
 import type {
   CreatePendingReservationData,
   IReservationRepository,
+  OverdueBatch,
   ReservationDetail,
   ReservationFilter,
   ReservationLineData,
@@ -156,5 +157,36 @@ export class ReservationRepository implements IReservationRepository {
       WHERE id = ${id}::uuid AND status = 'PENDING' AND expires_at > now()`;
     const cancelled = updatedRows === 1;
     return cancelled;
+  }
+
+  async lockOverdue(limit: number, db: DbClient): Promise<OverdueBatch> {
+    // FOR UPDATE locks the rows until the transaction ends. SKIP LOCKED passes over rows another
+    // transaction holds (a complete or cancel in progress, or a second server's expiry run)
+    // instead of waiting for them: each run takes only rows nobody else is working on.
+    const rows = await db.$queryRaw<{ id: string }[]>`
+      SELECT id FROM reservations
+      WHERE status = 'PENDING' AND expires_at <= now()
+      ORDER BY expires_at
+      LIMIT ${limit}::int
+      FOR UPDATE SKIP LOCKED`;
+    const reservationIds = rows.map((row) => row.id);
+    const items =
+      reservationIds.length === 0
+        ? []
+        : await db.reservationItem.findMany({
+            where: { reservationId: { in: reservationIds } },
+            select: { productId: true, quantity: true },
+          });
+    const batch: OverdueBatch = { reservationIds, items };
+    return batch;
+  }
+
+  async markExpired(ids: string[], db: DbClient = this.prisma): Promise<number> {
+    // The same single exit from PENDING as markCompleted and markCancelled.
+    const updatedRows = await db.$executeRaw`
+      UPDATE reservations
+      SET status = 'EXPIRED', expired_at = now(), updated_at = now()
+      WHERE id = ANY(${ids}::uuid[]) AND status = 'PENDING' AND expires_at <= now()`;
+    return updatedRows;
   }
 }

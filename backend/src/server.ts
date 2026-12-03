@@ -7,6 +7,7 @@ import { env } from '@/config/env.config';
 import { SHUTDOWN_TIMEOUT_MS } from '@/constants/server.constants';
 import { disconnectDatabase } from '@/db/prisma.client';
 import { healthService } from '@/di/health.container';
+import { reservationExpiryJob } from '@/di/reservation.container';
 import { logger } from '@/utils/logger.util';
 
 function listen(app: Express, port: number): Promise<Server> {
@@ -33,7 +34,11 @@ async function stopServer(server: Server, signal: NodeJS.Signals): Promise<void>
   forceExit.unref();
 
   try {
-    // HTTP first: requests that are still finishing may need the database.
+    // The expiry job first: it waits for a run in progress, which needs the database.
+    await reservationExpiryJob.stop();
+    logger.info('Reservation expiry job stopped');
+
+    // Then HTTP: requests that are still finishing may need the database.
     await closeServer(server);
     logger.info('HTTP server closed');
 
@@ -54,7 +59,11 @@ async function startServer(): Promise<void> {
   const server = await listen(createApp(), env.PORT);
   logger.info({ port: env.PORT }, 'Server listening');
 
-  // 3. Stop cleanly on Ctrl+C (SIGINT) or when Docker / a cloud host stops the process (SIGTERM).
+  // 3. Give stock back from reservations that run out of time (every 30 seconds).
+  reservationExpiryJob.start();
+  logger.info('Reservation expiry job started');
+
+  // 4. Stop cleanly on Ctrl+C (SIGINT) or when Docker / a cloud host stops the process (SIGTERM).
   process.once('SIGINT', (signal) => void stopServer(server, signal));
   process.once('SIGTERM', (signal) => void stopServer(server, signal));
 }

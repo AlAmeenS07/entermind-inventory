@@ -3,6 +3,7 @@ import { prisma } from '@/db/prisma.client';
 import { PrismaTransactionManager } from '@/db/prisma-transaction.manager';
 import type { IReservationController } from '@/interfaces/reservation/reservation.controller.interface';
 import type { IReservationService } from '@/interfaces/reservation/reservation.service.interface';
+import { ReservationExpiryJob } from '@/jobs/reservation-expiry.job';
 import { ProductRepository } from '@/repositories/product.repository';
 import { ReservationRepository } from '@/repositories/reservation.repository';
 import { ReservationService } from '@/services/reservation.service';
@@ -20,3 +21,4 @@ export const reservationService: IReservationService = new ReservationService(
 export const reservationController: IReservationController = new ReservationController(
   reservationService,
 );
+export const reservationExpiryJob = new ReservationExpiryJob(reservationService);

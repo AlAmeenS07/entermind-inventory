@@ -22,4 +22,6 @@ export interface IReservationService {
   complete(userId: string, id: string): Promise<ReservationResponse>;
   // PENDING → CANCELLED. Retrying after success returns the same result.
   cancel(userId: string, id: string): Promise<ReservationResponse>;
+  // For the expiry job: expires one batch of overdue reservations, returns how many.
+  expireOverdue(): Promise<number>;
 }

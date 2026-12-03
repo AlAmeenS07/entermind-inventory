@@ -37,6 +37,12 @@ export type ReservationPage = {
   total: number;
 };
 
+// Overdue reservations locked by one expiry run, with every line they hold.
+export type OverdueBatch = {
+  reservationIds: string[];
+  items: { productId: string; quantity: number }[];
+};
+
 export interface IReservationRepository {
   // The reservation this user created with this key, or null.
   findByIdempotencyKey(userId: string, idempotencyKey: string): Promise<ReservationDetail | null>;
@@ -53,4 +59,9 @@ export interface IReservationRepository {
   markCompleted(id: string, db?: DbClient): Promise<boolean>;
   // PENDING → CANCELLED, only before the deadline. False when nothing changed.
   markCancelled(id: string, cancelledBy: CancelledBy, db?: DbClient): Promise<boolean>;
+  // Locks up to `limit` PENDING reservations past their deadline, oldest first. Rows another
+  // transaction already holds are skipped. Must run inside a transaction (db) to keep the locks.
+  lockOverdue(limit: number, db: DbClient): Promise<OverdueBatch>;
+  // PENDING → EXPIRED for these ids. Returns how many changed.
+  markExpired(ids: string[], db?: DbClient): Promise<number>;
 }
