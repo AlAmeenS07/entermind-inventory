@@ -1,7 +1,9 @@
 import { ErrorCode } from '@/constants/error-code.constants';
 import { RESERVATION_TTL_MINUTES } from '@/constants/reservation.constants';
-import { ConflictError } from '@/errors/app.error';
+import type { ReservationListResponse, ReservationResponse } from '@/dtos/reservation.dto';
+import { ConflictError, NotFoundError } from '@/errors/app.error';
 import { DuplicateIdempotencyKeyError } from '@/errors/duplicate-idempotency-key.error';
+import { CancelledBy, ReservationStatus } from '@/generated/prisma/client';
 import type { DbClient, ITransactionManager } from '@/interfaces/db/transaction-manager.interface';
 import type { IProductRepository } from '@/interfaces/product/product.repository.interface';
 import type {
@@ -13,14 +15,15 @@ import type {
   CreateReservationResult,
   IReservationService,
 } from '@/interfaces/reservation/reservation.service.interface';
+import { toPaginationResponse } from '@/mappers/pagination.mapper';
 import { toReservationResponse } from '@/mappers/reservation.mapper';
-import type { CreateReservationRequest } from '@/schemas/reservation.schema';
+import type { CreateReservationRequest, ListReservationsQuery } from '@/schemas/reservation.schema';
 
 type RequestedItem = CreateReservationRequest['items'][number];
 
 // Every transaction locks products in the same order (by id). Two reservations sharing products
 // then queue one after the other instead of each waiting for the other forever (a deadlock).
-function sortByProductId(items: RequestedItem[]): RequestedItem[] {
+function sortByProductId<T extends { productId: string }>(items: T[]): T[] {
   const sorted = [...items].sort((a, b) => a.productId.localeCompare(b.productId));
   return sorted;
 }
@@ -75,6 +78,113 @@ export class ReservationService implements IReservationService {
       const replay = this.replay(winner, input);
       return replay;
     }
+  }
+
+  async list(
+    userId: string,
+    { status, page, limit }: ListReservationsQuery,
+  ): Promise<ReservationListResponse> {
+    const result = await this.reservationRepository.findPage({
+      userId,
+      status,
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+    const response: ReservationListResponse = {
+      reservations: result.reservations.map((reservation) => toReservationResponse(reservation)),
+      pagination: toPaginationResponse(page, limit, result.total),
+    };
+    return response;
+  }
+
+  async getById(userId: string, id: string): Promise<ReservationResponse> {
+    const reservation = await this.findOwned(userId, id);
+    const response = toReservationResponse(reservation);
+    return response;
+  }
+
+  // The sale: the held units leave the warehouse.
+  async complete(userId: string, id: string): Promise<ReservationResponse> {
+    const reservation = await this.findOwned(userId, id);
+    const completed = await this.transactions.run(async (tx) => {
+      // Only the request that moves the reservation out of PENDING touches the stock.
+      const changed = await this.reservationRepository.markCompleted(id, tx);
+      if (!changed) {
+        return null;
+      }
+      // Same product order as reserving, so this never deadlocks with a reservation in progress.
+      for (const item of sortByProductId(reservation.items)) {
+        await this.productRepository.consumeStock(item.productId, item.quantity, tx);
+      }
+      const updated = await this.reservationRepository.findById(id, tx);
+      return updated;
+    });
+    if (completed) {
+      const response = toReservationResponse(completed);
+      return response;
+    }
+    const response = await this.explainUnchanged(id, ReservationStatus.COMPLETED);
+    return response;
+  }
+
+  // The customer changed their mind: the held units become available again.
+  async cancel(userId: string, id: string): Promise<ReservationResponse> {
+    const reservation = await this.findOwned(userId, id);
+    const cancelled = await this.transactions.run(async (tx) => {
+      const changed = await this.reservationRepository.markCancelled(id, CancelledBy.CUSTOMER, tx);
+      if (!changed) {
+        return null;
+      }
+      for (const item of sortByProductId(reservation.items)) {
+        await this.productRepository.releaseStock(item.productId, item.quantity, tx);
+      }
+      const updated = await this.reservationRepository.findById(id, tx);
+      return updated;
+    });
+    if (cancelled) {
+      const response = toReservationResponse(cancelled);
+      return response;
+    }
+    const response = await this.explainUnchanged(id, ReservationStatus.CANCELLED);
+    return response;
+  }
+
+  // Someone else's reservation answers 404 like a missing one, so ids of other users' reservations
+  // reveal nothing. The owner never changes, so checking it before the transaction is safe.
+  private async findOwned(userId: string, id: string): Promise<ReservationDetail> {
+    const reservation = await this.reservationRepository.findById(id);
+    if (!reservation || reservation.userId !== userId) {
+      throw new NotFoundError(ErrorCode.RESERVATION_NOT_FOUND, 'Reservation not found');
+    }
+    return reservation;
+  }
+
+  // The status change matched no row: the reservation already left PENDING, or its time is up.
+  private async explainUnchanged(
+    id: string,
+    wanted: ReservationStatus,
+  ): Promise<ReservationResponse> {
+    const current = await this.reservationRepository.findById(id);
+    if (!current) {
+      throw new NotFoundError(ErrorCode.RESERVATION_NOT_FOUND, 'Reservation not found');
+    }
+    const response = toReservationResponse(current);
+    // A retry of a request that already worked: answer with the result, change nothing.
+    if (response.status === wanted) {
+      return response;
+    }
+    // Still PENDING here means the database clock already passed the deadline (the app clock may
+    // lag a few milliseconds behind), so it is expired as well.
+    if (
+      response.status === ReservationStatus.EXPIRED ||
+      response.status === ReservationStatus.PENDING
+    ) {
+      throw new ConflictError(ErrorCode.RESERVATION_EXPIRED, 'This reservation has expired');
+    }
+    throw new ConflictError(
+      ErrorCode.RESERVATION_NOT_PENDING,
+      `This reservation is already ${response.status.toLowerCase()}`,
+    );
   }
 
   // All or nothing: runs inside one transaction, so any thrown error undoes every step.

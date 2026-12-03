@@ -46,4 +46,8 @@ export interface IProductRepository {
   // Holds `quantity` units for a reservation if the product is active and enough are available.
   // Returns the current unit price on success, or null when nothing was held.
   reserveStock(productId: string, quantity: number, db?: DbClient): Promise<number | null>;
+  // Gives held units back (cancel or expiry): reserved -= quantity.
+  releaseStock(productId: string, quantity: number, db?: DbClient): Promise<void>;
+  // Held units are sold (complete): total -= quantity and reserved -= quantity.
+  consumeStock(productId: string, quantity: number, db?: DbClient): Promise<void>;
 }

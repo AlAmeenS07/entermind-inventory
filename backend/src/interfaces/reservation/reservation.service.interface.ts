@@ -1,5 +1,5 @@
-import type { ReservationResponse } from '@/dtos/reservation.dto';
-import type { CreateReservationRequest } from '@/schemas/reservation.schema';
+import type { ReservationListResponse, ReservationResponse } from '@/dtos/reservation.dto';
+import type { CreateReservationRequest, ListReservationsQuery } from '@/schemas/reservation.schema';
 
 export type CreateReservationResult = {
   reservation: ReservationResponse;
@@ -14,4 +14,12 @@ export interface IReservationService {
     idempotencyKey: string,
     input: CreateReservationRequest,
   ): Promise<CreateReservationResult>;
+  // The user's own reservations, newest first.
+  list(userId: string, query: ListReservationsQuery): Promise<ReservationListResponse>;
+  // 404 when missing or owned by someone else.
+  getById(userId: string, id: string): Promise<ReservationResponse>;
+  // PENDING → COMPLETED. Retrying after success returns the same result.
+  complete(userId: string, id: string): Promise<ReservationResponse>;
+  // PENDING → CANCELLED. Retrying after success returns the same result.
+  cancel(userId: string, id: string): Promise<ReservationResponse>;
 }

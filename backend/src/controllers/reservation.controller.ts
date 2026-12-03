@@ -8,8 +8,20 @@ import type { IReservationService } from '@/interfaces/reservation/reservation.s
 import type {
   CreateReservationHeaders,
   CreateReservationRequest,
+  ListReservationsQuery,
+  ReservationIdParams,
 } from '@/schemas/reservation.schema';
 import { sendSuccess } from '@/utils/response.util';
+
+// The signed-in user, set by the authenticate middleware, which runs before every reservation route.
+function currentUserId(res: Response): string {
+  const { user } = res.locals;
+  if (!user) {
+    throw new UnauthorizedError();
+  }
+  const userId = user.id;
+  return userId;
+}
 
 // Requests reach these handlers already authenticated, authorised and validated
 // (see reservation.routes.ts).
@@ -22,17 +34,35 @@ export class ReservationController implements IReservationController {
   ): Promise<void> => {
     // validate() already checked the header is a UUID; Express still types headers loosely.
     const headers = req.headers as unknown as CreateReservationHeaders;
-    // Set by the authenticate middleware, which runs before this route.
-    const { user } = res.locals;
-    if (!user) {
-      throw new UnauthorizedError();
-    }
+    const userId = currentUserId(res);
     const { reservation, replayed } = await this.reservationService.create(
-      user.id,
+      userId,
       headers[IDEMPOTENCY_KEY_HEADER],
       req.body,
     );
     // 201 for a new reservation, 200 when a retry gets back the one it already created.
     sendSuccess(res, { reservation }, replayed ? HttpStatus.OK : HttpStatus.CREATED);
+  };
+
+  list = async (req: Request, res: Response): Promise<void> => {
+    // validate() already put the parsed numbers in req.query; Express still types it as text.
+    const query = req.query as unknown as ListReservationsQuery;
+    const reservationList = await this.reservationService.list(currentUserId(res), query);
+    sendSuccess(res, reservationList);
+  };
+
+  getById = async (req: Request<ReservationIdParams>, res: Response): Promise<void> => {
+    const reservation = await this.reservationService.getById(currentUserId(res), req.params.id);
+    sendSuccess(res, { reservation });
+  };
+
+  complete = async (req: Request<ReservationIdParams>, res: Response): Promise<void> => {
+    const reservation = await this.reservationService.complete(currentUserId(res), req.params.id);
+    sendSuccess(res, { reservation });
+  };
+
+  cancel = async (req: Request<ReservationIdParams>, res: Response): Promise<void> => {
+    const reservation = await this.reservationService.cancel(currentUserId(res), req.params.id);
+    sendSuccess(res, { reservation });
   };
 }

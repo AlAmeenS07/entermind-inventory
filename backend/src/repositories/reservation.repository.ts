@@ -1,11 +1,18 @@
 import { DuplicateIdempotencyKeyError } from '@/errors/duplicate-idempotency-key.error';
-import { Prisma, type PrismaClient } from '@/generated/prisma/client';
+import {
+  type CancelledBy,
+  Prisma,
+  type PrismaClient,
+  ReservationStatus,
+} from '@/generated/prisma/client';
 import type { DbClient } from '@/interfaces/db/transaction-manager.interface';
 import type {
   CreatePendingReservationData,
   IReservationRepository,
   ReservationDetail,
+  ReservationFilter,
   ReservationLineData,
+  ReservationPage,
 } from '@/interfaces/reservation/reservation.repository.interface';
 
 // Prisma's code for "a unique constraint was violated".
@@ -18,6 +25,26 @@ const DETAIL_INCLUDE = {
     orderBy: { product: { name: 'asc' } },
   },
 } satisfies Prisma.ReservationInclude;
+
+// The status filter as the customer sees statuses: PENDING only while time is left, EXPIRED also
+// covers PENDING rows past their deadline that the expiry job has not marked yet.
+function statusCondition(
+  status: ReservationStatus | undefined,
+  now: Date,
+): Prisma.ReservationWhereInput {
+  if (status === ReservationStatus.PENDING) {
+    const pending: Prisma.ReservationWhereInput = { status, expiresAt: { gt: now } };
+    return pending;
+  }
+  if (status === ReservationStatus.EXPIRED) {
+    const expired: Prisma.ReservationWhereInput = {
+      OR: [{ status }, { status: ReservationStatus.PENDING, expiresAt: { lte: now } }],
+    };
+    return expired;
+  }
+  const other: Prisma.ReservationWhereInput = { status };
+  return other;
+}
 
 export class ReservationRepository implements IReservationRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -81,5 +108,53 @@ export class ReservationRepository implements IReservationRepository {
     await db.reservationItem.createMany({
       data: lines.map((line) => ({ reservationId, ...line })),
     });
+  }
+
+  async findPage({ userId, status, skip, take }: ReservationFilter): Promise<ReservationPage> {
+    const where: Prisma.ReservationWhereInput = {
+      userId,
+      ...statusCondition(status, new Date()),
+    };
+    // One transaction: the page and the total come from the same snapshot.
+    const [reservations, total] = await this.prisma.$transaction([
+      // id breaks ties between equal times, so pages never repeat or skip a reservation.
+      this.prisma.reservation.findMany({
+        where,
+        include: DETAIL_INCLUDE,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip,
+        take,
+      }),
+      this.prisma.reservation.count({ where }),
+    ]);
+    const page: ReservationPage = { reservations, total };
+    return page;
+  }
+
+  // Raw SQL so the deadline is checked with the database clock (now()), the same clock that set
+  // it. "status = 'PENDING'" makes this the only way out of PENDING: if complete, cancel and
+  // expiry race, PostgreSQL runs them one after the other and only the first matches the row.
+  async markCompleted(id: string, db: DbClient = this.prisma): Promise<boolean> {
+    const updatedRows = await db.$executeRaw`
+      UPDATE reservations
+      SET status = 'COMPLETED', completed_at = now(), updated_at = now()
+      WHERE id = ${id}::uuid AND status = 'PENDING' AND expires_at > now()`;
+    const completed = updatedRows === 1;
+    return completed;
+  }
+
+  async markCancelled(
+    id: string,
+    cancelledBy: CancelledBy,
+    db: DbClient = this.prisma,
+  ): Promise<boolean> {
+    // Same single exit from PENDING as markCompleted.
+    const updatedRows = await db.$executeRaw`
+      UPDATE reservations
+      SET status = 'CANCELLED', cancelled_at = now(), cancelled_by = ${cancelledBy}::"CancelledBy",
+        updated_at = now()
+      WHERE id = ${id}::uuid AND status = 'PENDING' AND expires_at > now()`;
+    const cancelled = updatedRows === 1;
+    return cancelled;
   }
 }

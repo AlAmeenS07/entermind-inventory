@@ -102,4 +102,38 @@ export class ProductRepository implements IProductRepository {
     const priceMinor = rows[0]?.priceMinor ?? null;
     return priceMinor;
   }
+
+  async releaseStock(
+    productId: string,
+    quantity: number,
+    db: DbClient = this.prisma,
+  ): Promise<void> {
+    // A cancelled or expired hold: the units go back to available. The database CHECK keeps
+    // reserved_quantity from going below 0, so a bug here fails loudly instead of corrupting stock.
+    const updatedRows = await db.$executeRaw`
+      UPDATE products
+      SET reserved_quantity = reserved_quantity - ${quantity}::int, updated_at = now()
+      WHERE id = ${productId}::uuid`;
+    if (updatedRows !== 1) {
+      throw new Error(`Product ${productId} not found while releasing stock`);
+    }
+  }
+
+  async consumeStock(
+    productId: string,
+    quantity: number,
+    db: DbClient = this.prisma,
+  ): Promise<void> {
+    // A completed hold: the units leave the warehouse. Both numbers drop, so available stays the
+    // same (those units stopped being available when they were reserved).
+    const updatedRows = await db.$executeRaw`
+      UPDATE products
+      SET total_quantity = total_quantity - ${quantity}::int,
+        reserved_quantity = reserved_quantity - ${quantity}::int,
+        updated_at = now()
+      WHERE id = ${productId}::uuid`;
+    if (updatedRows !== 1) {
+      throw new Error(`Product ${productId} not found while completing a reservation`);
+    }
+  }
 }

@@ -8,6 +8,8 @@ import { validate } from '@/middlewares/validate.middleware';
 import {
   createReservationHeadersSchema,
   createReservationSchema,
+  listReservationsQuerySchema,
+  reservationIdParamsSchema,
 } from '@/schemas/reservation.schema';
 
 export const reservationRoutes = Router();
@@ -19,4 +21,25 @@ reservationRoutes.post(
   '/',
   validate({ headers: createReservationHeadersSchema, body: createReservationSchema }),
   reservationController.create,
+);
+reservationRoutes.get(
+  '/',
+  validate({ query: listReservationsQuerySchema }),
+  reservationController.list,
+);
+reservationRoutes.get(
+  '/:id',
+  validate({ params: reservationIdParamsSchema }),
+  reservationController.getById,
+);
+// Actions, not field edits: each one moves the reservation out of PENDING and changes stock.
+reservationRoutes.post(
+  '/:id/complete',
+  validate({ params: reservationIdParamsSchema }),
+  reservationController.complete,
+);
+reservationRoutes.post(
+  '/:id/cancel',
+  validate({ params: reservationIdParamsSchema }),
+  reservationController.cancel,
 );

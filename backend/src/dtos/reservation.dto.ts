@@ -1,3 +1,4 @@
+import type { PaginationResponse } from '@/dtos/pagination.dto';
 import type { CancelledBy, ReservationStatus } from '@/generated/prisma/client';
 
 export type ReservationItemResponse = {
@@ -21,4 +22,9 @@ export type ReservationResponse = {
   cancelledAt: string | null;
   cancelledBy: CancelledBy | null;
   expiredAt: string | null;
+};
+
+export type ReservationListResponse = {
+  reservations: ReservationResponse[];
+  pagination: PaginationResponse;
 };
