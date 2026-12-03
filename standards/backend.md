@@ -240,18 +240,18 @@ export const env = envSchema.parse(process.env);
 ## API conventions
 | Topic | Rule |
 |---|---|
-| Paths | Plural nouns, kebab-case: `/api/products`, `/api/reservations/:id/cancel` |
+| Paths | Versioned under `/api/v1`. Plural nouns, kebab-case: `/api/v1/products`, `/api/v1/reservations/:id/cancel` |
 | Success body | `{ "data": ... }` |
 | Error body | `{ "error": { "code": "OUT_OF_STOCK", "message": "...", "details": [...] } }` |
 | Sending responses | Always through `sendSuccess(res, data, status?)` / `sendError(res, status, error)` from `utils/response.util.ts`, never `res.status().json()` directly. Status codes come from `HttpStatus`, error codes from `ErrorCode` (both typed, so unknown values fail to compile) |
 | Status codes | 200 read/update · 201 created · 400 · 401 · 403 · 404 · 409 · 500 · 503 (readiness check: database down) |
-| Idempotency | `POST /api/reservations` requires an `Idempotency-Key` header (UUID). Same key + same user returns the original reservation |
+| Idempotency | `POST /api/v1/reservations` requires an `Idempotency-Key` header (UUID). Same key + same user returns the original reservation |
 | Ownership | Customer queries always filter by `userId` from the token, never from the request body |
 
 ## Security
-- Passwords hashed with bcrypt. Secrets only via env.
+- Passwords hashed with bcrypt. Customers sign in at `POST /api/v1/auth/login`, admins at `POST /api/v1/auth/admin/login`; each refuses the other role with the same `INVALID_CREDENTIALS` error as a wrong password. Secrets only via env.
 - `helmet`, CORS restricted to `WEB_ORIGIN`, JSON bodies parsed with `express.json()` (its built-in 100 kb limit). Rate limiting on auth routes is deferred (add before production).
-- Sessions: a JWT access token (HS256, `JWT_ACCESS_EXPIRES_IN_MINUTES`, `Authorization: Bearer`) plus a random refresh token (`REFRESH_TOKEN_EXPIRES_IN_DAYS`) in an `httpOnly`, `SameSite=Strict` cookie on `/api/auth`. Only its SHA-256 hash is stored. `/refresh` returns a new access token and keeps the refresh token; logout revokes it.
+- Sessions: a JWT access token (HS256, `JWT_ACCESS_EXPIRES_IN_MINUTES`, `Authorization: Bearer`) plus a random refresh token (`REFRESH_TOKEN_EXPIRES_IN_DAYS`) in an `httpOnly`, `SameSite=Strict` cookie on `/api/v1/auth`. Only its SHA-256 hash is stored. `/refresh` returns a new access token and keeps the refresh token; logout revokes it.
 - Never log passwords, tokens or full request bodies.
 
 ## Logging

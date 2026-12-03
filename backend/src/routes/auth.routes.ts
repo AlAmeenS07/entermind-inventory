@@ -8,6 +8,7 @@ export const authRoutes = Router();
 
 authRoutes.post('/register', validate({ body: registerSchema }), authController.register);
 authRoutes.post('/login', validate({ body: loginSchema }), authController.login);
+authRoutes.post('/admin/login', validate({ body: loginSchema }), authController.adminLogin);
 // Refresh and logout use the httpOnly refresh cookie, so they work after the access token expired.
 authRoutes.post('/refresh', authController.refresh);
 authRoutes.post('/logout', authController.logout);

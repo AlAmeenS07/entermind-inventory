@@ -4,6 +4,7 @@ import { env } from '@/config/env.config';
 import { REFRESH_TOKEN_COOKIE_PATH } from '@/constants/auth.constants';
 import { HttpStatus } from '@/constants/http.constants';
 import { UnauthorizedError } from '@/errors/app.error';
+import { Role } from '@/generated/prisma/client';
 import type { IAuthController } from '@/interfaces/auth/auth.controller.interface';
 import type { AuthSession, IAuthService } from '@/interfaces/auth/auth.service.interface';
 import type { LoginRequest, RegisterRequest } from '@/schemas/auth.schema';
@@ -31,7 +32,15 @@ export class AuthController implements IAuthController {
   };
 
   login = async (req: Request<unknown, unknown, LoginRequest>, res: Response): Promise<void> => {
-    const session = await this.authService.login(req.body);
+    const session = await this.authService.login(req.body, Role.CUSTOMER);
+    this.sendSession(res, session, HttpStatus.OK);
+  };
+
+  adminLogin = async (
+    req: Request<unknown, unknown, LoginRequest>,
+    res: Response,
+  ): Promise<void> => {
+    const session = await this.authService.login(req.body, Role.ADMIN);
     this.sendSession(res, session, HttpStatus.OK);
   };
 

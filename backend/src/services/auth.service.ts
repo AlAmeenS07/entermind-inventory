@@ -30,14 +30,16 @@ export class AuthService implements IAuthService {
     return this.startSession(user);
   }
 
-  async login({ email, password }: LoginRequest): Promise<AuthSession> {
+  // Each login endpoint passes the only role it accepts (customer or admin login).
+  async login({ email, password }: LoginRequest, role: Role): Promise<AuthSession> {
     const user = await this.userRepository.findByEmail(email);
     const passwordMatches = user
       ? await this.passwordService.verify(password, user.passwordHash)
       : false;
 
-    if (!user || !passwordMatches) {
-      // One message for both cases, so attackers cannot discover which emails are registered.
+    if (!user || !passwordMatches || user.role !== role) {
+      // One message for every case (unknown email, wrong password, wrong role), so attackers
+      // cannot discover which emails are registered or which accounts are admins.
       throw new UnauthorizedError(ErrorCode.INVALID_CREDENTIALS, 'Invalid email or password');
     }
     return this.startSession(user);

@@ -4,6 +4,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 
 import { env } from '@/config/env.config';
+import { API_V1_PREFIX } from '@/constants/server.constants';
 import { errorHandler } from '@/middlewares/error.middleware';
 import { notFound } from '@/middlewares/not-found.middleware';
 import { requestId } from '@/middlewares/request-id.middleware';
@@ -22,8 +23,8 @@ export function createApp(): Express {
   app.use(express.json());
   app.use(cookieParser());
 
-  app.use('/api/health', healthRoutes);
-  app.use('/api/auth', authRoutes);
+  app.use(`${API_V1_PREFIX}/health`, healthRoutes);
+  app.use(`${API_V1_PREFIX}/auth`, authRoutes);
 
   // Last: unknown URLs, then every error, become the standard JSON error body.
   app.use(notFound);
