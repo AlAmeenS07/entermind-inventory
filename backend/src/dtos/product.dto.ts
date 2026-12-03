@@ -14,6 +14,11 @@ export type ProductListResponse = {
   pagination: PaginationResponse;
 };
 
+export type AdminProductListResponse = {
+  products: AdminProductResponse[];
+  pagination: PaginationResponse;
+};
+
 // What an admin sees about a product: stock details and status included.
 export type AdminProductResponse = {
   id: string;

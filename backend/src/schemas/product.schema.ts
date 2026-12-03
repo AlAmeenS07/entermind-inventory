@@ -24,19 +24,24 @@ const searchSchema = z
   .optional()
   .transform((search) => search || undefined);
 
-// GET /admin/products?search=key&status=active
+// Shared paging for both lists. Query values arrive as text, so they are converted to numbers.
+const pageSchema = z.coerce.number().int().min(1).default(DEFAULT_PAGE);
+const limitSchema = z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE);
+
+// GET /admin/products?search=key&status=active&page=1&limit=20
 export const listProductsQuerySchema = z.object({
   search: searchSchema,
   status: z.enum(ProductStatusFilter).default(ProductStatusFilter.ALL),
+  page: pageSchema,
+  limit: limitSchema,
 });
 export type ListProductsQuery = z.infer<typeof listProductsQuerySchema>;
 
 // GET /products?search=mouse&page=2&limit=20 (customer catalogue)
 export const customerProductsQuerySchema = z.object({
   search: searchSchema,
-  // Query values arrive as text, so they are converted to numbers first.
-  page: z.coerce.number().int().min(1).default(DEFAULT_PAGE),
-  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+  page: pageSchema,
+  limit: limitSchema,
 });
 export type CustomerProductsQuery = z.infer<typeof customerProductsQuerySchema>;
 

@@ -20,11 +20,7 @@ export type ProductFilter = {
   search?: string;
   // Omitted: both active and inactive products.
   isActive?: boolean;
-};
-
-export type ActiveProductFilter = {
-  // Part of the name, case-insensitive.
-  search?: string;
+  // Paging: rows to skip and rows to return.
   skip: number;
   take: number;
 };
@@ -36,8 +32,8 @@ export type ProductPage = {
 };
 
 export interface IProductRepository {
-  findActive(filter: ActiveProductFilter): Promise<ProductPage>;
-  findAll(filter: ProductFilter): Promise<Product[]>;
+  // One page of matching products, plus how many match in total.
+  findPage(filter: ProductFilter): Promise<ProductPage>;
   // Returns null when no product has this id (never throws for "missing").
   findById(id: string): Promise<Product | null>;
   create(data: CreateProductData): Promise<Product>;

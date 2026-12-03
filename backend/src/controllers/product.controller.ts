@@ -26,12 +26,11 @@ export class ProductController implements IProductController {
     sendSuccess(res, productList);
   };
 
-  listForAdmin = async (
-    req: Request<unknown, unknown, unknown, ListProductsQuery>,
-    res: Response,
-  ): Promise<void> => {
-    const products = await this.productService.listForAdmin(req.query);
-    sendSuccess(res, { products });
+  listForAdmin = async (req: Request, res: Response): Promise<void> => {
+    // Same as listForCustomer: validate() already put the parsed numbers in req.query.
+    const query = req.query as unknown as ListProductsQuery;
+    const productList = await this.productService.listForAdmin(query);
+    sendSuccess(res, productList);
   };
 
   create = async (

@@ -1,4 +1,8 @@
-import type { AdminProductResponse, ProductListResponse } from '@/dtos/product.dto';
+import type {
+  AdminProductListResponse,
+  AdminProductResponse,
+  ProductListResponse,
+} from '@/dtos/product.dto';
 import type {
   CreateProductRequest,
   CustomerProductsQuery,
@@ -9,7 +13,7 @@ import type {
 export interface IProductService {
   // Customer catalogue: active products only, one page at a time.
   listForCustomer(query: CustomerProductsQuery): Promise<ProductListResponse>;
-  listForAdmin(query: ListProductsQuery): Promise<AdminProductResponse[]>;
+  listForAdmin(query: ListProductsQuery): Promise<AdminProductListResponse>;
   create(input: CreateProductRequest): Promise<AdminProductResponse>;
   update(id: string, input: UpdateProductRequest): Promise<AdminProductResponse>;
   // Inactive products are hidden from customers and cannot be newly reserved.

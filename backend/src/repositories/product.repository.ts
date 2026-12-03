@@ -1,7 +1,6 @@
 import { POSTGRES_INT_MAX } from '@/constants/product.constants';
 import { Prisma, type PrismaClient, type Product } from '@/generated/prisma/client';
 import type {
-  ActiveProductFilter,
   CreateProductData,
   IProductRepository,
   ProductFilter,
@@ -22,9 +21,10 @@ function escapeLikePattern(text: string): string {
 export class ProductRepository implements IProductRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async findActive({ search, skip, take }: ActiveProductFilter): Promise<ProductPage> {
+  async findPage({ search, isActive, skip, take }: ProductFilter): Promise<ProductPage> {
+    // Undefined conditions are skipped by Prisma, so each filter applies only when given.
     const where: Prisma.ProductWhereInput = {
-      isActive: true,
+      isActive,
       name: search ? { contains: escapeLikePattern(search), mode: 'insensitive' } : undefined,
     };
     // One transaction: the page and the total are read from the same snapshot.
@@ -40,18 +40,6 @@ export class ProductRepository implements IProductRepository {
     ]);
     const page: ProductPage = { products, total };
     return page;
-  }
-
-  async findAll({ search, isActive }: ProductFilter): Promise<Product[]> {
-    // Undefined conditions are skipped by Prisma, so each filter applies only when given.
-    const products = await this.prisma.product.findMany({
-      where: {
-        isActive,
-        name: search ? { contains: escapeLikePattern(search), mode: 'insensitive' } : undefined,
-      },
-      orderBy: [{ name: 'asc' }, { id: 'asc' }],
-    });
-    return products;
   }
 
   async findById(id: string): Promise<Product | null> {

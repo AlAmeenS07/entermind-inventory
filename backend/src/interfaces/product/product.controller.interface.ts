@@ -3,7 +3,6 @@ import type { Request, Response } from 'express';
 import type {
   AdjustStockRequest,
   CreateProductRequest,
-  ListProductsQuery,
   ProductIdParams,
   UpdateProductRequest,
   UpdateProductStatusRequest,
@@ -11,10 +10,7 @@ import type {
 
 export interface IProductController {
   listForCustomer(req: Request, res: Response): Promise<void>;
-  listForAdmin(
-    req: Request<unknown, unknown, unknown, ListProductsQuery>,
-    res: Response,
-  ): Promise<void>;
+  listForAdmin(req: Request, res: Response): Promise<void>;
   create(req: Request<unknown, unknown, CreateProductRequest>, res: Response): Promise<void>;
   update(
     req: Request<ProductIdParams, unknown, UpdateProductRequest>,

@@ -1,12 +1,17 @@
 import { ErrorCode } from '@/constants/error-code.constants';
 import { POSTGRES_INT_MAX, ProductStatusFilter } from '@/constants/product.constants';
-import type { AdminProductResponse, ProductListResponse } from '@/dtos/product.dto';
+import type {
+  AdminProductListResponse,
+  AdminProductResponse,
+  ProductListResponse,
+} from '@/dtos/product.dto';
 import { ConflictError, NotFoundError } from '@/errors/app.error';
 import type {
   IProductRepository,
   UpdateProductData,
 } from '@/interfaces/product/product.repository.interface';
 import type { IProductService } from '@/interfaces/product/product.service.interface';
+import { toPaginationResponse } from '@/mappers/pagination.mapper';
 import { toAdminProductResponse, toProductResponse } from '@/mappers/product.mapper';
 import type {
   CreateProductRequest,
@@ -30,24 +35,36 @@ export class ProductService implements IProductService {
     page,
     limit,
   }: CustomerProductsQuery): Promise<ProductListResponse> {
-    const result = await this.productRepository.findActive({
+    // Customers only ever see active products.
+    const result = await this.productRepository.findPage({
       search,
+      isActive: true,
       skip: (page - 1) * limit,
       take: limit,
     });
     const response: ProductListResponse = {
       products: result.products.map(toProductResponse),
-      pagination: { page, limit, total: result.total, totalPages: Math.ceil(result.total / limit) },
+      pagination: toPaginationResponse(page, limit, result.total),
     };
     return response;
   }
 
-  async listForAdmin({ search, status }: ListProductsQuery): Promise<AdminProductResponse[]> {
-    const products = await this.productRepository.findAll({
+  async listForAdmin({
+    search,
+    status,
+    page,
+    limit,
+  }: ListProductsQuery): Promise<AdminProductListResponse> {
+    const result = await this.productRepository.findPage({
       search,
       isActive: IS_ACTIVE_BY_STATUS[status],
+      skip: (page - 1) * limit,
+      take: limit,
     });
-    const response = products.map(toAdminProductResponse);
+    const response: AdminProductListResponse = {
+      products: result.products.map(toAdminProductResponse),
+      pagination: toPaginationResponse(page, limit, result.total),
+    };
     return response;
   }
 
