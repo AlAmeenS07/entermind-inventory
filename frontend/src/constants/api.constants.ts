@@ -12,6 +12,7 @@ export const API_PATHS = {
   AUTH_REFRESH: `${API_V1}/auth/refresh`,
   AUTH_LOGOUT: `${API_V1}/auth/logout`,
   AUTH_ME: `${API_V1}/auth/me`,
+  PRODUCTS: `${API_V1}/products`,
   ADMIN_PRODUCTS: `${API_V1}/admin/products`,
 } as const;
 

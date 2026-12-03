@@ -1,9 +1,5 @@
-import { useEffect, useState } from 'react';
-
+import { SearchField } from '@/components/ui/search-field.component';
 import { SegmentedControl } from '@/components/ui/segmented-control.component';
-import { TextField } from '@/components/ui/text-field.component';
-import { SEARCH_DEBOUNCE_MS } from '@/constants/query.constants';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
 import type { AdminProductFilters } from './admin-product.types';
 import { ProductStatusFilter } from './admin-product.types';
@@ -25,25 +21,14 @@ export function AdminProductToolbar({
   onSearchChange,
   onStatusChange,
 }: AdminProductToolbarProps): React.JSX.Element {
-  // The box updates on every key press; the URL (and the request) only after a short pause.
-  const [searchText, setSearchText] = useState(filters.search);
-  const debouncedSearch = useDebouncedValue(searchText.trim(), SEARCH_DEBOUNCE_MS);
-
-  useEffect(() => {
-    if (debouncedSearch !== filters.search) {
-      onSearchChange(debouncedSearch);
-    }
-  }, [debouncedSearch, filters.search, onSearchChange]);
-
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
       <div className="sm:flex-1">
-        <TextField
+        <SearchField
           label="Search by name"
-          type="search"
           placeholder="Keyboard"
-          value={searchText}
-          onChange={(event) => setSearchText(event.target.value)}
+          value={filters.search}
+          onSearch={onSearchChange}
         />
       </div>
       <SegmentedControl

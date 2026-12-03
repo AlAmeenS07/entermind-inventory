@@ -1,4 +1,6 @@
-// Mirror the backend DTOs (backend/src/dtos/product.dto.ts, pagination.dto.ts): update both together.
+import type { Pagination } from './product.types';
+
+// Mirror the backend DTOs (backend/src/dtos/product.dto.ts): update both together.
 
 export type AdminProduct = {
   id: string;
@@ -12,13 +14,6 @@ export type AdminProduct = {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
-};
-
-export type Pagination = {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
 };
 
 export type AdminProductList = {

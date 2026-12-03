@@ -7,13 +7,13 @@ import { NotFoundPage } from '@/app/not-found.page';
 import { AdminLayout } from '@/components/layout/admin-layout.component';
 import { AppLayout } from '@/components/layout/app-layout.component';
 import { ROUTES } from '@/constants/routes.constants';
-import { AdminProductsPage } from '@/features/products/admin-products.page';
 import { AdminLoginPage } from '@/features/auth/admin-login.page';
 import { Role } from '@/features/auth/auth.types';
 import { LoginPage } from '@/features/auth/login.page';
 import { RegisterPage } from '@/features/auth/register.page';
 import { HealthStatusPage } from '@/features/health/health-status.page';
-import { HomePage } from '@/features/home/home.page';
+import { AdminProductsPage } from '@/features/products/admin-products.page';
+import { ProductsPage } from '@/features/products/products.page';
 
 export const appRouter = createBrowserRouter([
   { path: ROUTES.HEALTH, element: <HealthStatusPage /> },
@@ -35,7 +35,7 @@ export const appRouter = createBrowserRouter([
       {
         element: <RequireRole role={Role.CUSTOMER} />,
         children: [
-          { element: <AppLayout />, children: [{ path: ROUTES.HOME, element: <HomePage /> }] },
+          { element: <AppLayout />, children: [{ path: ROUTES.HOME, element: <ProductsPage /> }] },
         ],
       },
     ],

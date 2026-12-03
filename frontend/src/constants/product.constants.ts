@@ -7,3 +7,6 @@ export const POSTGRES_INT_MAX = 2_147_483_647;
 
 // Rows per page in the admin product table.
 export const ADMIN_PRODUCTS_PAGE_SIZE = 10;
+
+// Cards per page in the customer catalogue: fills 2 or 3 columns evenly.
+export const PRODUCTS_PAGE_SIZE = 12;
