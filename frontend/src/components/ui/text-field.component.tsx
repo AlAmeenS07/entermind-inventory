@@ -1,5 +1,7 @@
 import { type ComponentProps, useId } from 'react';
 
+import { FIELD_CONTROL_CLASSES, FIELD_ERROR_CLASSES, FIELD_LABEL_CLASSES } from './field.styles';
+
 type TextFieldProps = ComponentProps<'input'> & {
   label: string;
   error?: string;
@@ -14,24 +16,18 @@ export function TextField({ label, error, id, ...inputProps }: TextFieldProps): 
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label
-        htmlFor={inputId}
-        className="text-tag font-mono font-semibold tracking-widest uppercase"
-      >
+      <label htmlFor={inputId} className={FIELD_LABEL_CLASSES}>
         {label}
       </label>
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={
-          'rounded-control border-ink bg-surface min-h-12 border-2 px-3 transition duration-150' +
-          'focus:shadow-hard-sm aria-invalid:border-danger focus:outline-none'
-        }
+        className={`${FIELD_CONTROL_CLASSES} min-h-12`}
         {...inputProps}
       />
       {error && (
-        <p id={errorId} className="text-danger text-meta font-semibold">
+        <p id={errorId} className={FIELD_ERROR_CLASSES}>
           {error}
         </p>
       )}

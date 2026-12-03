@@ -1,12 +1,13 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 
 import { GuestOnly } from '@/app/guards/guest-only.component';
 import { RequireAuth } from '@/app/guards/require-auth.component';
 import { RequireRole } from '@/app/guards/require-role.component';
 import { NotFoundPage } from '@/app/not-found.page';
+import { AdminLayout } from '@/components/layout/admin-layout.component';
 import { AppLayout } from '@/components/layout/app-layout.component';
 import { ROUTES } from '@/constants/routes.constants';
-import { AdminHomePage } from '@/features/admin/admin-home.page';
+import { AdminProductsPage } from '@/features/admin-products/admin-products.page';
 import { AdminLoginPage } from '@/features/auth/admin-login.page';
 import { Role } from '@/features/auth/auth.types';
 import { LoginPage } from '@/features/auth/login.page';
@@ -48,8 +49,12 @@ export const appRouter = createBrowserRouter([
         element: <RequireRole role={Role.ADMIN} />,
         children: [
           {
-            element: <AppLayout />,
-            children: [{ path: ROUTES.ADMIN, element: <AdminHomePage /> }],
+            element: <AdminLayout />,
+            children: [
+              // /admin has no page of its own: it opens the first section.
+              { path: ROUTES.ADMIN, element: <Navigate to={ROUTES.ADMIN_PRODUCTS} replace /> },
+              { path: ROUTES.ADMIN_PRODUCTS, element: <AdminProductsPage /> },
+            ],
           },
         ],
       },

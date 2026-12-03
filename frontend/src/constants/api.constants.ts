@@ -12,6 +12,7 @@ export const API_PATHS = {
   AUTH_REFRESH: `${API_V1}/auth/refresh`,
   AUTH_LOGOUT: `${API_V1}/auth/logout`,
   AUTH_ME: `${API_V1}/auth/me`,
+  ADMIN_PRODUCTS: `${API_V1}/admin/products`,
 } as const;
 
 // A 401 from these is a real answer (wrong password, no session), never a reason to refresh and retry.

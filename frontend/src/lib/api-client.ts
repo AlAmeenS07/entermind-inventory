@@ -103,13 +103,21 @@ apiClient.interceptors.response.use(undefined, async (error: unknown) => {
   return Promise.reject(toApiError(error));
 });
 
-// Both return the payload inside the backend's { data } wrapper.
-export async function apiGet<T>(path: string): Promise<T> {
-  const response = await apiClient.get<ApiSuccessBody<T>>(path);
+// Query-string values; undefined ones are left out of the URL by axios.
+export type QueryParams = Record<string, string | number | undefined>;
+
+// Each returns the payload inside the backend's { data } wrapper.
+export async function apiGet<T>(path: string, params?: QueryParams): Promise<T> {
+  const response = await apiClient.get<ApiSuccessBody<T>>(path, { params });
   return response.data.data;
 }
 
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   const response = await apiClient.post<ApiSuccessBody<T>>(path, body);
+  return response.data.data;
+}
+
+export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
+  const response = await apiClient.patch<ApiSuccessBody<T>>(path, body);
   return response.data.data;
 }

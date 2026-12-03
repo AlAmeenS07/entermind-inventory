@@ -6,6 +6,7 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   ADMIN: '/admin',
+  ADMIN_PRODUCTS: '/admin/products',
   ADMIN_LOGIN: '/admin/login',
   HEALTH: '/health',
 } as const;
@@ -13,5 +14,5 @@ export const ROUTES = {
 // Where each role lands after signing in, or when it opens a page meant for the other role.
 export const ROLE_HOME: Record<Role, string> = {
   [Role.CUSTOMER]: ROUTES.HOME,
-  [Role.ADMIN]: ROUTES.ADMIN,
+  [Role.ADMIN]: ROUTES.ADMIN_PRODUCTS,
 };
