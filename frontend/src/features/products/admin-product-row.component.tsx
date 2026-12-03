@@ -13,8 +13,13 @@ type AdminProductRowProps = {
 };
 
 // Below 640px each cell becomes a "Label: value" line (ui.md responsive tables).
-const CELL = 'px-4 py-3 max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:py-1.5';
+// Slightly tighter padding from 640 to 768px, the narrowest table width.
+const CELL =
+  'px-4 py-3 sm:max-md:px-3 max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:py-1.5';
 const MOBILE_LABEL = 'text-tag text-ink-muted font-mono tracking-widest uppercase sm:hidden';
+// Stock and Reserved are hidden from 640 to 1280px, where the table would not fit beside the
+// sidebar; Available (stock - reserved) stays. Phones and wide screens show every column (ui.md).
+const TABLET_HIDDEN = 'sm:max-xl:hidden';
 
 export function AdminProductRow({
   product,
@@ -41,11 +46,11 @@ export function AdminProductRow({
         <span className={MOBILE_LABEL}>Price</span>
         {formatPaise(product.priceMinor)}
       </td>
-      <td className={`${CELL} font-mono sm:text-right`}>
+      <td className={`${CELL} font-mono sm:text-right ${TABLET_HIDDEN}`}>
         <span className={MOBILE_LABEL}>Stock</span>
         {product.totalQuantity}
       </td>
-      <td className={`${CELL} font-mono sm:text-right`}>
+      <td className={`${CELL} font-mono sm:text-right ${TABLET_HIDDEN}`}>
         <span className={MOBILE_LABEL}>Reserved</span>
         {product.reservedQuantity}
       </td>
@@ -63,7 +68,8 @@ export function AdminProductRow({
         />
       </td>
       <td className={`${CELL} max-sm:pt-3`}>
-        <div className="flex gap-2 max-sm:w-full sm:justify-end">
+        {/* Stacked from 640 to 768px, the narrowest table width, so the row fits. */}
+        <div className="flex gap-2 max-sm:w-full sm:justify-end sm:max-md:flex-col">
           <Button variant="secondary" className="max-sm:flex-1" onClick={() => onEdit(product)}>
             Edit
           </Button>

@@ -10,7 +10,10 @@ type AdminProductTableProps = {
   pendingStatusId: string | null;
 };
 
-const HEADING = 'text-tag px-4 py-3 font-mono font-semibold tracking-widest uppercase';
+const HEADING =
+  'text-tag px-4 py-3 sm:max-md:px-3 font-mono font-semibold tracking-widest uppercase';
+// Matches the row: Stock and Reserved are hidden from 640 to 1280px.
+const TABLET_HIDDEN = 'sm:max-xl:hidden';
 
 export function AdminProductTable({
   products,
@@ -29,10 +32,10 @@ export function AdminProductTable({
             <th scope="col" className={`${HEADING} text-right`}>
               Price
             </th>
-            <th scope="col" className={`${HEADING} text-right`}>
+            <th scope="col" className={`${HEADING} text-right ${TABLET_HIDDEN}`}>
               Stock
             </th>
-            <th scope="col" className={`${HEADING} text-right`}>
+            <th scope="col" className={`${HEADING} text-right ${TABLET_HIDDEN}`}>
               Reserved
             </th>
             <th scope="col" className={`${HEADING} text-right`}>
