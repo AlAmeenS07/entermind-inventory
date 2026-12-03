@@ -6,9 +6,10 @@ import type {
 } from '@/generated/prisma/client';
 import type { DbClient } from '@/interfaces/db/transaction-manager.interface';
 
-// A reservation with its lines and each line's product name, as the API shows it.
+// A reservation with its lines, each line's product name and the customer, as the API shows it.
 export type ReservationDetail = Reservation & {
   items: (ReservationItem & { product: { name: string } })[];
+  user: { id: string; email: string };
 };
 
 export type CreatePendingReservationData = {
@@ -25,7 +26,10 @@ export type ReservationLineData = {
 };
 
 export type ReservationFilter = {
-  userId: string;
+  // One customer's reservations; left out (admin list) for everyone's.
+  userId?: string;
+  // Part of the customer's email, any case.
+  customerSearch?: string;
   // Matches what the customer sees: an overdue PENDING reservation counts as EXPIRED.
   status?: ReservationStatus;
   skip: number;

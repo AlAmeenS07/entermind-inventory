@@ -6,6 +6,7 @@ import { UnauthorizedError } from '@/errors/app.error';
 import type { IReservationController } from '@/interfaces/reservation/reservation.controller.interface';
 import type { IReservationService } from '@/interfaces/reservation/reservation.service.interface';
 import type {
+  AdminListReservationsQuery,
   CreateReservationHeaders,
   CreateReservationRequest,
   ListReservationsQuery,
@@ -63,6 +64,18 @@ export class ReservationController implements IReservationController {
 
   cancel = async (req: Request<ReservationIdParams>, res: Response): Promise<void> => {
     const reservation = await this.reservationService.cancel(currentUserId(res), req.params.id);
+    sendSuccess(res, { reservation });
+  };
+
+  listForAdmin = async (req: Request, res: Response): Promise<void> => {
+    // Same as list: validate() already put the parsed values in req.query.
+    const query = req.query as unknown as AdminListReservationsQuery;
+    const reservationList = await this.reservationService.listForAdmin(query);
+    sendSuccess(res, reservationList);
+  };
+
+  cancelByAdmin = async (req: Request<ReservationIdParams>, res: Response): Promise<void> => {
+    const reservation = await this.reservationService.cancelByAdmin(req.params.id);
     sendSuccess(res, { reservation });
   };
 }

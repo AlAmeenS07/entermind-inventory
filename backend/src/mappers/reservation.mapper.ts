@@ -1,4 +1,8 @@
-import type { ReservationItemResponse, ReservationResponse } from '@/dtos/reservation.dto';
+import type {
+  AdminReservationResponse,
+  ReservationItemResponse,
+  ReservationResponse,
+} from '@/dtos/reservation.dto';
 import { ReservationStatus } from '@/generated/prisma/client';
 import type { ReservationDetail } from '@/interfaces/reservation/reservation.repository.interface';
 
@@ -34,6 +38,17 @@ export function toReservationResponse(
     cancelledAt: reservation.cancelledAt?.toISOString() ?? null,
     cancelledBy: reservation.cancelledBy,
     expiredAt: reservation.expiredAt?.toISOString() ?? null,
+  };
+  return response;
+}
+
+export function toAdminReservationResponse(
+  reservation: ReservationDetail,
+  now: Date = new Date(),
+): AdminReservationResponse {
+  const response: AdminReservationResponse = {
+    ...toReservationResponse(reservation, now),
+    customer: { id: reservation.user.id, email: reservation.user.email },
   };
   return response;
 }

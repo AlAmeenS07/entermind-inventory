@@ -8,4 +8,6 @@ export interface IReservationController {
   getById(req: Request<ReservationIdParams>, res: Response): Promise<void>;
   complete(req: Request<ReservationIdParams>, res: Response): Promise<void>;
   cancel(req: Request<ReservationIdParams>, res: Response): Promise<void>;
+  listForAdmin(req: Request, res: Response): Promise<void>;
+  cancelByAdmin(req: Request<ReservationIdParams>, res: Response): Promise<void>;
 }

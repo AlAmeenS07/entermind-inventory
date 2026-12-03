@@ -28,3 +28,13 @@ export type ReservationListResponse = {
   reservations: ReservationResponse[];
   pagination: PaginationResponse;
 };
+
+// The admin sees whose reservation it is.
+export type AdminReservationResponse = ReservationResponse & {
+  customer: { id: string; email: string };
+};
+
+export type AdminReservationListResponse = {
+  reservations: AdminReservationResponse[];
+  pagination: PaginationResponse;
+};

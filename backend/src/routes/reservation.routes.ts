@@ -6,6 +6,7 @@ import { Role } from '@/generated/prisma/client';
 import { authorize } from '@/middlewares/authorize.middleware';
 import { validate } from '@/middlewares/validate.middleware';
 import {
+  adminListReservationsQuerySchema,
   createReservationHeadersSchema,
   createReservationSchema,
   listReservationsQuerySchema,
@@ -42,4 +43,20 @@ reservationRoutes.post(
   '/:id/cancel',
   validate({ params: reservationIdParamsSchema }),
   reservationController.cancel,
+);
+
+export const adminReservationRoutes = Router();
+
+// Every admin reservation route: a valid access token (401) and the ADMIN role (403).
+adminReservationRoutes.use(authenticate, authorize(Role.ADMIN));
+
+adminReservationRoutes.get(
+  '/',
+  validate({ query: adminListReservationsQuerySchema }),
+  reservationController.listForAdmin,
+);
+adminReservationRoutes.post(
+  '/:id/cancel',
+  validate({ params: reservationIdParamsSchema }),
+  reservationController.cancelByAdmin,
 );

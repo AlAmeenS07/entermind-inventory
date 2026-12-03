@@ -11,3 +11,6 @@ export const IDEMPOTENCY_KEY_HEADER = 'idempotency-key';
 // The expiry job: how often it looks for overdue reservations, and how many it expires per run.
 export const EXPIRY_SWEEP_INTERVAL_MS = 30_000;
 export const EXPIRY_SWEEP_BATCH_SIZE = 100;
+
+// The admin list searches customers by email; no email is longer than this.
+export const CUSTOMER_SEARCH_MAX_LENGTH = 254;

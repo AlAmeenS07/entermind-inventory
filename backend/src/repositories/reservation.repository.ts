@@ -15,6 +15,7 @@ import type {
   ReservationLineData,
   ReservationPage,
 } from '@/interfaces/reservation/reservation.repository.interface';
+import { escapeLikePattern } from '@/utils/like-pattern.util';
 
 // Prisma's code for "a unique constraint was violated".
 const UNIQUE_VIOLATION = 'P2002';
@@ -25,6 +26,7 @@ const DETAIL_INCLUDE = {
     include: { product: { select: { name: true } } },
     orderBy: { product: { name: 'asc' } },
   },
+  user: { select: { id: true, email: true } },
 } satisfies Prisma.ReservationInclude;
 
 // The status filter as the customer sees statuses: PENDING only while time is left, EXPIRED also
@@ -111,9 +113,19 @@ export class ReservationRepository implements IReservationRepository {
     });
   }
 
-  async findPage({ userId, status, skip, take }: ReservationFilter): Promise<ReservationPage> {
+  async findPage({
+    userId,
+    customerSearch,
+    status,
+    skip,
+    take,
+  }: ReservationFilter): Promise<ReservationPage> {
+    // Undefined conditions are skipped by Prisma, so each filter applies only when given.
     const where: Prisma.ReservationWhereInput = {
       userId,
+      user: customerSearch
+        ? { email: { contains: escapeLikePattern(customerSearch), mode: 'insensitive' } }
+        : undefined,
       ...statusCondition(status, new Date()),
     };
     // One transaction: the page and the total come from the same snapshot.

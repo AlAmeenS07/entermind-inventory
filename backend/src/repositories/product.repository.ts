@@ -8,16 +8,10 @@ import type {
   ProductPage,
   UpdateProductData,
 } from '@/interfaces/product/product.repository.interface';
+import { escapeLikePattern } from '@/utils/like-pattern.util';
 
 // Prisma's code for "the row to update does not exist".
 const RECORD_NOT_FOUND = 'P2025';
-
-// Prisma turns `contains` into SQL LIKE without escaping, where % means "anything" and _ means
-// "any one character". Escaping them makes a search for "100%" match the text "100%" only.
-function escapeLikePattern(text: string): string {
-  const escaped = text.replace(/[\\%_]/g, '\\$&');
-  return escaped;
-}
 
 export class ProductRepository implements IProductRepository {
   constructor(private readonly prisma: PrismaClient) {}

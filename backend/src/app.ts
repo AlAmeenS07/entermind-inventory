@@ -11,7 +11,7 @@ import { requestId } from '@/middlewares/request-id.middleware';
 import { authRoutes } from '@/routes/auth.routes';
 import { healthRoutes } from '@/routes/health.routes';
 import { adminProductRoutes, productRoutes } from '@/routes/product.routes';
-import { reservationRoutes } from '@/routes/reservation.routes';
+import { adminReservationRoutes, reservationRoutes } from '@/routes/reservation.routes';
 
 // Builds the app without starting it, so tests can use it without opening a port.
 export function createApp(): Express {
@@ -30,6 +30,7 @@ export function createApp(): Express {
   app.use(`${API_V1_PREFIX}/products`, productRoutes);
   app.use(`${API_V1_PREFIX}/admin/products`, adminProductRoutes);
   app.use(`${API_V1_PREFIX}/reservations`, reservationRoutes);
+  app.use(`${API_V1_PREFIX}/admin/reservations`, adminReservationRoutes);
 
   // Last: unknown URLs, then every error, become the standard JSON error body.
   app.use(notFound);

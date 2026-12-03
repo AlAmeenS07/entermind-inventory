@@ -3,7 +3,12 @@ import {
   EXPIRY_SWEEP_BATCH_SIZE,
   RESERVATION_TTL_MINUTES,
 } from '@/constants/reservation.constants';
-import type { ReservationListResponse, ReservationResponse } from '@/dtos/reservation.dto';
+import type {
+  AdminReservationListResponse,
+  AdminReservationResponse,
+  ReservationListResponse,
+  ReservationResponse,
+} from '@/dtos/reservation.dto';
 import { ConflictError, NotFoundError } from '@/errors/app.error';
 import { DuplicateIdempotencyKeyError } from '@/errors/duplicate-idempotency-key.error';
 import { CancelledBy, ReservationStatus } from '@/generated/prisma/client';
@@ -19,8 +24,12 @@ import type {
   IReservationService,
 } from '@/interfaces/reservation/reservation.service.interface';
 import { toPaginationResponse } from '@/mappers/pagination.mapper';
-import { toReservationResponse } from '@/mappers/reservation.mapper';
-import type { CreateReservationRequest, ListReservationsQuery } from '@/schemas/reservation.schema';
+import { toAdminReservationResponse, toReservationResponse } from '@/mappers/reservation.mapper';
+import type {
+  AdminListReservationsQuery,
+  CreateReservationRequest,
+  ListReservationsQuery,
+} from '@/schemas/reservation.schema';
 
 type RequestedItem = CreateReservationRequest['items'][number];
 
@@ -137,33 +146,49 @@ export class ReservationService implements IReservationService {
       const updated = await this.reservationRepository.findById(id, tx);
       return updated;
     });
-    if (completed) {
-      const response = toReservationResponse(completed);
-      return response;
-    }
-    const response = await this.explainUnchanged(id, ReservationStatus.COMPLETED);
+    const result = completed ?? (await this.explainUnchanged(id, ReservationStatus.COMPLETED));
+    const response = toReservationResponse(result);
     return response;
   }
 
   // The customer changed their mind: the held units become available again.
   async cancel(userId: string, id: string): Promise<ReservationResponse> {
     const reservation = await this.findOwned(userId, id);
-    const cancelled = await this.transactions.run(async (tx) => {
-      const changed = await this.reservationRepository.markCancelled(id, CancelledBy.CUSTOMER, tx);
-      if (!changed) {
-        return null;
-      }
-      for (const item of sortByProductId(reservation.items)) {
-        await this.productRepository.releaseStock(item.productId, item.quantity, tx);
-      }
-      const updated = await this.reservationRepository.findById(id, tx);
-      return updated;
+    const cancelled = await this.cancelReservation(reservation, CancelledBy.CUSTOMER);
+    const response = toReservationResponse(cancelled);
+    return response;
+  }
+
+  // Every customer's reservations, newest first, with whose they are.
+  async listForAdmin({
+    status,
+    search,
+    page,
+    limit,
+  }: AdminListReservationsQuery): Promise<AdminReservationListResponse> {
+    const result = await this.reservationRepository.findPage({
+      customerSearch: search,
+      status,
+      skip: (page - 1) * limit,
+      take: limit,
     });
-    if (cancelled) {
-      const response = toReservationResponse(cancelled);
-      return response;
+    const response: AdminReservationListResponse = {
+      reservations: result.reservations.map((reservation) =>
+        toAdminReservationResponse(reservation),
+      ),
+      pagination: toPaginationResponse(page, limit, result.total),
+    };
+    return response;
+  }
+
+  // The admin may cancel any customer's PENDING reservation; the same rules as a customer cancel.
+  async cancelByAdmin(id: string): Promise<AdminReservationResponse> {
+    const reservation = await this.reservationRepository.findById(id);
+    if (!reservation) {
+      throw new NotFoundError(ErrorCode.RESERVATION_NOT_FOUND, 'Reservation not found');
     }
-    const response = await this.explainUnchanged(id, ReservationStatus.CANCELLED);
+    const cancelled = await this.cancelReservation(reservation, CancelledBy.ADMIN);
+    const response = toAdminReservationResponse(cancelled);
     return response;
   }
 
@@ -201,31 +226,54 @@ export class ReservationService implements IReservationService {
     return reservation;
   }
 
+  // Shared by customer and admin cancel: PENDING → CANCELLED, then the held units are released.
+  private async cancelReservation(
+    reservation: ReservationDetail,
+    cancelledBy: CancelledBy,
+  ): Promise<ReservationDetail> {
+    const cancelled = await this.transactions.run(async (tx) => {
+      // Only the request that moves the reservation out of PENDING touches the stock.
+      const changed = await this.reservationRepository.markCancelled(
+        reservation.id,
+        cancelledBy,
+        tx,
+      );
+      if (!changed) {
+        return null;
+      }
+      for (const item of sortByProductId(reservation.items)) {
+        await this.productRepository.releaseStock(item.productId, item.quantity, tx);
+      }
+      const updated = await this.reservationRepository.findById(reservation.id, tx);
+      return updated;
+    });
+    const result =
+      cancelled ?? (await this.explainUnchanged(reservation.id, ReservationStatus.CANCELLED));
+    return result;
+  }
+
   // The status change matched no row: the reservation already left PENDING, or its time is up.
+  // Returns the reservation as it is when that is already the wanted result (a safe retry).
   private async explainUnchanged(
     id: string,
     wanted: ReservationStatus,
-  ): Promise<ReservationResponse> {
+  ): Promise<ReservationDetail> {
     const current = await this.reservationRepository.findById(id);
     if (!current) {
       throw new NotFoundError(ErrorCode.RESERVATION_NOT_FOUND, 'Reservation not found');
     }
-    const response = toReservationResponse(current);
-    // A retry of a request that already worked: answer with the result, change nothing.
-    if (response.status === wanted) {
-      return response;
+    const { status } = toReservationResponse(current);
+    if (status === wanted) {
+      return current;
     }
     // Still PENDING here means the database clock already passed the deadline (the app clock may
     // lag a few milliseconds behind), so it is expired as well.
-    if (
-      response.status === ReservationStatus.EXPIRED ||
-      response.status === ReservationStatus.PENDING
-    ) {
+    if (status === ReservationStatus.EXPIRED || status === ReservationStatus.PENDING) {
       throw new ConflictError(ErrorCode.RESERVATION_EXPIRED, 'This reservation has expired');
     }
     throw new ConflictError(
       ErrorCode.RESERVATION_NOT_PENDING,
-      `This reservation is already ${response.status.toLowerCase()}`,
+      `This reservation is already ${status.toLowerCase()}`,
     );
   }
 
