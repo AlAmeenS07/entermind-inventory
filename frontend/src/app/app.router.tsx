@@ -7,7 +7,7 @@ import { NotFoundPage } from '@/app/not-found.page';
 import { AdminLayout } from '@/components/layout/admin-layout.component';
 import { AppLayout } from '@/components/layout/app-layout.component';
 import { ROUTES } from '@/constants/routes.constants';
-import { AdminProductsPage } from '@/features/admin-products/admin-products.page';
+import { AdminProductsPage } from '@/features/products/admin-products.page';
 import { AdminLoginPage } from '@/features/auth/admin-login.page';
 import { Role } from '@/features/auth/auth.types';
 import { LoginPage } from '@/features/auth/login.page';

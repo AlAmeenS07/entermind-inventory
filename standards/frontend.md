@@ -47,7 +47,6 @@ Features stay **flat**: no nested `hooks/`, `components/` folders inside a featu
 | Mobile-first | Base classes for mobile, then `sm:` / `lg:` for larger screens |
 | No `@apply` sprawl | Reuse comes from `components/ui` primitives, not from custom CSS classes |
 | Class order | Sorted automatically by Biome (`nursery/useTailwindSortedClasses`; `npm run check:fix` applies it) |
-| Conditional classes | A small `cn()` helper (`clsx` + `tailwind-merge`) in `lib/cn.util.ts` |
 | No inline `style` | Except dynamic values that Tailwind cannot express |
 
 ## Component rules
@@ -69,7 +68,7 @@ Build each UI pattern once and reuse it everywhere. A feature never re-creates a
 | State views | `components/ui/` | `loading-rows`, `empty-state`, `error-state` (message + retry), used by every data view |
 | Layout | `components/layout/` | `app-layout`, `page-header` (title + optional action) |
 | Generic hooks | `hooks/` | `use-countdown.ts`, `use-media-query.ts` |
-| Helpers | `lib/` | `api-client.ts`, `cn.util.ts`, `format.util.ts` |
+| Helpers | `lib/` | `api-client.ts`, `format.util.ts` |
 | Schemas, types | `features/<feature>/` | `<feature>.schema.ts` (form Zod schemas), `<feature>.types.ts` (shapes the API returns, mirroring the backend DTOs) |
 | Constants | `constants/` | `*.constants.ts`, e.g. polling interval, limits used in form hints |
 
