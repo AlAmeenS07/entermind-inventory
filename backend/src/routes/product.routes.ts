@@ -6,6 +6,7 @@ import { Role } from '@/generated/prisma/client';
 import { authorize } from '@/middlewares/authorize.middleware';
 import { validate } from '@/middlewares/validate.middleware';
 import {
+  adjustStockSchema,
   createProductSchema,
   listProductsQuerySchema,
   productIdParamsSchema,
@@ -33,4 +34,9 @@ adminProductRoutes.patch(
   '/:id/status',
   validate({ params: productIdParamsSchema, body: updateProductStatusSchema }),
   productController.updateStatus,
+);
+adminProductRoutes.patch(
+  '/:id/stock',
+  validate({ params: productIdParamsSchema, body: adjustStockSchema }),
+  productController.adjustStock,
 );

@@ -48,5 +48,17 @@ export const updateProductSchema = z
   .refine((body) => Object.keys(body).length > 0, 'Provide at least one field to update');
 export type UpdateProductRequest = z.infer<typeof updateProductSchema>;
 
+// A change, not a new total: "+10 arrived" or "-2 damaged". The database applies it to the
+// current value, so two admins adjusting at the same time never overwrite each other.
+export const adjustStockSchema = z.object({
+  delta: z
+    .number()
+    .int()
+    .min(-POSTGRES_INT_MAX)
+    .max(POSTGRES_INT_MAX)
+    .refine((delta) => delta !== 0, 'Delta cannot be 0'),
+});
+export type AdjustStockRequest = z.infer<typeof adjustStockSchema>;
+
 export const updateProductStatusSchema = z.object({ isActive: z.boolean() });
 export type UpdateProductStatusRequest = z.infer<typeof updateProductStatusSchema>;

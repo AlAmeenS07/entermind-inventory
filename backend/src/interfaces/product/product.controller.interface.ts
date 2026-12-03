@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 
 import type {
+  AdjustStockRequest,
   CreateProductRequest,
   ListProductsQuery,
   ProductIdParams,
@@ -20,6 +21,10 @@ export interface IProductController {
   ): Promise<void>;
   updateStatus(
     req: Request<ProductIdParams, unknown, UpdateProductStatusRequest>,
+    res: Response,
+  ): Promise<void>;
+  adjustStock(
+    req: Request<ProductIdParams, unknown, AdjustStockRequest>,
     res: Response,
   ): Promise<void>;
 }

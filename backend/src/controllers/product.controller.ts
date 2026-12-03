@@ -4,6 +4,7 @@ import { HttpStatus } from '@/constants/http.constants';
 import type { IProductController } from '@/interfaces/product/product.controller.interface';
 import type { IProductService } from '@/interfaces/product/product.service.interface';
 import type {
+  AdjustStockRequest,
   CreateProductRequest,
   ListProductsQuery,
   ProductIdParams,
@@ -45,6 +46,14 @@ export class ProductController implements IProductController {
     res: Response,
   ): Promise<void> => {
     const product = await this.productService.setActive(req.params.id, req.body.isActive);
+    sendSuccess(res, { product });
+  };
+
+  adjustStock = async (
+    req: Request<ProductIdParams, unknown, AdjustStockRequest>,
+    res: Response,
+  ): Promise<void> => {
+    const product = await this.productService.adjustStock(req.params.id, req.body.delta);
     sendSuccess(res, { product });
   };
 }

@@ -24,7 +24,12 @@ export type ProductFilter = {
 
 export interface IProductRepository {
   findAll(filter: ProductFilter): Promise<Product[]>;
+  // Returns null when no product has this id (never throws for "missing").
+  findById(id: string): Promise<Product | null>;
   create(data: CreateProductData): Promise<Product>;
   // Returns null when no product has this id (never throws for "missing").
   update(id: string, data: UpdateProductData): Promise<Product | null>;
+  // Adds delta to the stock only if the new total still covers the reserved quantity and fits the
+  // column. Returns false when nothing changed (unknown id, or one of those rules failed).
+  adjustStock(id: string, delta: number): Promise<boolean>;
 }

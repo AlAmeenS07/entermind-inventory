@@ -1,7 +1,7 @@
 import { ErrorCode } from '@/constants/error-code.constants';
-import { ProductStatusFilter } from '@/constants/product.constants';
+import { POSTGRES_INT_MAX, ProductStatusFilter } from '@/constants/product.constants';
 import type { AdminProductResponse } from '@/dtos/product.dto';
-import { NotFoundError } from '@/errors/app.error';
+import { ConflictError, NotFoundError } from '@/errors/app.error';
 import type {
   IProductRepository,
   UpdateProductData,
@@ -49,6 +49,32 @@ export class ProductService implements IProductService {
   // Pending reservations of a deactivated product stay valid; only new reservations are blocked.
   async setActive(id: string, isActive: boolean): Promise<AdminProductResponse> {
     const response = await this.applyUpdate(id, { isActive });
+    return response;
+  }
+
+  async adjustStock(id: string, delta: number): Promise<AdminProductResponse> {
+    // The repository checks the rules and writes in one atomic statement.
+    const adjusted = await this.productRepository.adjustStock(id, delta);
+    const product = await this.productRepository.findById(id);
+    if (!product) {
+      throw new NotFoundError(ErrorCode.PRODUCT_NOT_FOUND, 'Product not found');
+    }
+
+    if (!adjusted) {
+      // Nothing was written; the fresh row only explains why, for a helpful message.
+      if (product.totalQuantity + delta > POSTGRES_INT_MAX) {
+        throw new ConflictError(
+          ErrorCode.STOCK_LIMIT_EXCEEDED,
+          `Stock cannot be more than ${POSTGRES_INT_MAX}`,
+        );
+      }
+      throw new ConflictError(
+        ErrorCode.STOCK_BELOW_RESERVED,
+        `${product.reservedQuantity} units are reserved; stock cannot go below ${product.reservedQuantity}`,
+      );
+    }
+
+    const response = toAdminProductResponse(product);
     return response;
   }
 
