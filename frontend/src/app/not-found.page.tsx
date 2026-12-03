@@ -1,15 +1,17 @@
-import { Link } from 'react-router';
-
+import { TextLink } from '@/components/ui/text-link.component';
 import { ROUTES } from '@/constants/routes.constants';
 
 export function NotFoundPage(): React.JSX.Element {
   return (
-    <main className="max-w-content mx-auto p-4">
-      <h1 className="text-title font-semibold">Page not found</h1>
+    <main className="max-w-content mx-auto flex min-h-screen flex-col justify-center gap-4 px-4">
+      <p className="text-display leading-none font-black">
+        <span className="bg-ink text-signal px-3 font-mono">404</span>
+      </p>
+      <h1 className="text-title font-black tracking-tight uppercase">This shelf is empty</h1>
       <p className="text-ink-muted">The address you opened does not exist.</p>
-      <Link to={ROUTES.HOME} className="text-sage underline">
-        Go to the home page
-      </Link>
+      <TextLink to={ROUTES.HOME} className="self-start">
+        Back to the home page
+      </TextLink>
     </main>
   );
 }
