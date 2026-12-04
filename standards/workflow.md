@@ -62,10 +62,11 @@ Commit only after the evaluation is approved.
 
 ## Definition of done (checklist per step)
 - [ ] Only approved files changed
-- [ ] Naming, folder and import rules followed (`@/` alias, dot-separated file names)
+- [ ] Naming, folder and import rules followed (`@/` alias, dot-separated file names, one header comment per file)
 - [ ] No `any`, magic numbers, `console.log` or dead code
 - [ ] Inputs validated with Zod; errors go through the central error handler
 - [ ] `npm run check` and `npm run typecheck` pass inside each changed app (`backend/`, `frontend/`)
+- [ ] `npm test` passes when the backend changed
 - [ ] Behaviour checked manually (API request or UI flow)
 - [ ] No secrets in code; new env variables added to `.env.example`
 
@@ -103,4 +104,5 @@ Each row is one approval step.
 | 11 | Products + cart UI | Product list, cart store, checkout with idempotency key |
 | 12 | Reservations UI | My reservations, countdown, cancel/confirm |
 | 13 | Admin UI | Inventory management, reservation review |
-| 14 | README | Setup/run instructions and answers to the TASK.md questions |
+| 14 | Integration tests | Vitest + Supertest against a real PostgreSQL test database: concurrency, idempotency, expiry, ownership |
+| 15 | README | Setup/run instructions and answers to the TASK.md questions |

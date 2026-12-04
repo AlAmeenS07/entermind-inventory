@@ -9,6 +9,10 @@ backend/
 │   ├── schema.prisma
 │   ├── migrations/
 │   └── seed.ts
+├── tests/                             # integration tests (see Testing)
+│   ├── setup/                         # test env, database checks, migrate + empty before a run
+│   ├── helpers/test-api.ts            # shared helpers: users, products, reserve, stock checks
+│   └── <feature>/*.test.ts
 └── src/
     ├── app.ts                         # builds the Express app (middlewares + routes)
     ├── server.ts                      # starts HTTP server + expiry job, graceful shutdown
@@ -25,7 +29,8 @@ backend/
     │       ├── product.service.interface.ts
     │       └── product.controller.interface.ts
     ├── db/
-    │   └── prisma.client.ts           # single PrismaClient instance + disconnectDatabase()
+    │   ├── prisma.client.ts           # single PrismaClient instance + disconnectDatabase()
+    │   └── prisma-transaction.manager.ts  # ITransactionManager on top of prisma.$transaction
     ├── errors/
     │   └── app.error.ts               # AppError + subclasses
     ├── middlewares/
@@ -94,20 +99,23 @@ Controllers, services and repositories are classes. Each receives its dependenci
 ```ts
 // interfaces/product/product.repository.interface.ts
 export interface IProductRepository {
-  reserveStock(productId: string, quantity: number, db?: DbClient): Promise<boolean>;
+  // Returns the unit price when the units were held, or null when nothing was held.
+  reserveStock(productId: string, quantity: number, db?: DbClient): Promise<number | null>;
 }
 
 // repositories/product.repository.ts
 export class ProductRepository implements IProductRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  // Raw SQL: Prisma cannot express "total - reserved >= quantity" atomically.
-  async reserveStock(productId: string, quantity: number, db: DbClient = this.prisma): Promise<boolean> {
-    const updated = await db.$executeRaw`
+  async reserveStock(productId: string, quantity: number, db: DbClient = this.prisma): Promise<number | null> {
+    const rows = await db.$queryRaw<{ priceMinor: number }[]>`
       UPDATE products
-      SET reserved = reserved + ${quantity}, updated_at = now()
-      WHERE id = ${productId}::uuid AND total - reserved >= ${quantity}`;
-    return updated === 1;
+      SET reserved_quantity = reserved_quantity + ${quantity}::int, updated_at = now()
+      WHERE id = ${productId}::uuid AND is_active
+        AND total_quantity - reserved_quantity >= ${quantity}::int
+      RETURNING price_minor AS "priceMinor"`;
+    const priceMinor = rows[0]?.priceMinor ?? null;
+    return priceMinor;
   }
 }
 ```
@@ -122,14 +130,23 @@ export class ReservationService implements IReservationService {
     private readonly reservationRepository: IReservationRepository,
   ) {}
 
-  async create(userId: string, input: CreateReservationRequest, idempotencyKey: string) {
-    return this.transactions.run(async (tx) => {
-      for (const item of sortByProductId(input.items)) {      // fixed lock order prevents deadlocks
-        const ok = await this.productRepository.reserveStock(item.productId, item.quantity, tx);
-        if (!ok) throw new ConflictError(ErrorCode.OUT_OF_STOCK, `Product ${item.productId} is out of stock`);
+  private async reserve(userId: string, idempotencyKey: string, items: RequestedItem[], tx: DbClient) {
+    const reservationId = await this.reservationRepository.createPending(
+      { userId, idempotencyKey, ttlMinutes: RESERVATION_TTL_MINUTES },
+      tx,
+    );
+    const lines: ReservationLineData[] = [];
+    // Lock products in id order, so two reservations sharing products never deadlock.
+    for (const item of sortByProductId(items)) {
+      const unitPriceMinor = await this.productRepository.reserveStock(item.productId, item.quantity, tx);
+      if (unitPriceMinor === null) {
+        throw await this.stockConflict(item, tx); // INSUFFICIENT_STOCK or PRODUCT_UNAVAILABLE; rolls back all
       }
-      return this.reservationRepository.create({ userId, items: input.items, idempotencyKey, expiresAt: getExpiryDate() }, tx);
-    });
+      lines.push({ ...item, unitPriceMinor });
+    }
+    await this.reservationRepository.addItems(reservationId, lines, tx);
+    const reservation = await this.reservationRepository.findById(reservationId, tx);
+    return reservation;
   }
 }
 ```
@@ -190,7 +207,7 @@ Every database change is a versioned SQL migration committed to git. `prisma db 
 // backend/src/schemas/reservation.schema.ts
 export const createReservationSchema = z.object({
   items: z.array(z.object({
-    productId: z.string().uuid(),
+    productId: z.uuid(),
     quantity: z.number().int().min(1).max(MAX_QUANTITY_PER_ITEM),
   })).min(1).max(MAX_ITEMS_PER_RESERVATION),
 });
@@ -203,25 +220,29 @@ export type CreateReservationRequest = z.infer<typeof createReservationSchema>;
 - `.env.example` lists every variable with a safe placeholder and is committed. `.env` is git-ignored.
 - **Env vs constants:** env holds secrets and settings that may differ per environment (URLs, ports, token lifetimes, bcrypt cost, cookie name), with safe defaults where possible. Fixed rules and facts stay in `constants/` (password limits, JWT algorithm, token byte size, cookie path, unit conversions).
 - Classes receive env values through their constructor (wired in `di/`), they do not import `env` themselves where avoidable.
+- `NODE_ENV` is `development`, `production` or `test` (`npm test`: logging is silent).
 
 ```ts
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'production']),
-  PORT: z.coerce.number().int().default(4000),
-  DATABASE_URL: z.string().url(),
+  NODE_ENV: z.enum(['development', 'production', 'test']),
+  PORT: z.coerce.number().int().positive().default(DEFAULT_PORT),
+  WEB_ORIGIN: z.url(),
+  DATABASE_URL: z.url(),
   JWT_SECRET: z.string().min(32),
-  JWT_ACCESS_EXPIRES_IN_MINUTES: z.coerce.number().int().positive().default(15),
-  REFRESH_TOKEN_EXPIRES_IN_DAYS: z.coerce.number().int().positive().default(7),
-  REFRESH_TOKEN_COOKIE_NAME: z.string().default('refresh_token'),
-  BCRYPT_SALT_ROUNDS: z.coerce.number().int().min(10).max(15).default(12),
-  WEB_ORIGIN: z.string().url(),
+  // ...token lifetimes, cookie name and bcrypt cost, each with a default
 });
-export const env = envSchema.parse(process.env);
+
+const parsed = envSchema.safeParse(process.env);
+if (!parsed.success) {
+  throw new Error(`Invalid environment variables:\n${z.prettifyError(parsed.error)}`);
+}
+export const env: Env = parsed.data;
 ```
 
 ## Constants
 - Business values live in `constants/*.constants.ts` (the frontend keeps its own copy of the few it needs, e.g. limits for form hints):
-  `RESERVATION_TTL_MINUTES = 10`, `EXPIRY_JOB_INTERVAL_MS`, `MAX_ITEMS_PER_RESERVATION`, `Role`, `ReservationStatus`, `ErrorCode`.
+  `RESERVATION_TTL_MINUTES = 10`, `EXPIRY_SWEEP_INTERVAL_MS`, `EXPIRY_SWEEP_BATCH_SIZE`, `MAX_ITEMS_PER_RESERVATION`, `ErrorCode`, `HttpStatus`.
+- Database enums (`Role`, `ReservationStatus`, `CancelledBy`) come from the generated Prisma client, not from constants.
 - No literal `10 * 60 * 1000` in a service.
 
 ## Errors
@@ -231,7 +252,7 @@ export const env = envSchema.parse(process.env);
 | `UnauthorizedError` | 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
 | `ForbiddenError` | 403 | `FORBIDDEN` |
 | `NotFoundError` | 404 | `RESERVATION_NOT_FOUND` (also used for another user's reservation) |
-| `ConflictError` | 409 | `EMAIL_TAKEN`, `OUT_OF_STOCK`, `INVALID_STATUS_TRANSITION`, `STOCK_BELOW_RESERVED` |
+| `ConflictError` | 409 | `EMAIL_TAKEN`, `INSUFFICIENT_STOCK`, `PRODUCT_UNAVAILABLE`, `IDEMPOTENCY_KEY_REUSED`, `RESERVATION_EXPIRED`, `RESERVATION_NOT_PENDING`, `STOCK_BELOW_RESERVED` |
 
 - Services throw `AppError` subclasses. `error.middleware.ts` turns them into responses.
 - Unknown errors: log with the request ID, respond `500 INTERNAL_ERROR`, never leak stack traces.
@@ -242,7 +263,7 @@ export const env = envSchema.parse(process.env);
 |---|---|
 | Paths | Versioned under `/api/v1`. Plural nouns, kebab-case: `/api/v1/products`, `/api/v1/reservations/:id/cancel` |
 | Success body | `{ "data": ... }` |
-| Error body | `{ "error": { "code": "OUT_OF_STOCK", "message": "...", "details": [...] } }` |
+| Error body | `{ "error": { "code": "INSUFFICIENT_STOCK", "message": "...", "details": { ... } } }` |
 | Sending responses | Always through `sendSuccess(res, data, status?)` / `sendError(res, status, error)` from `utils/response.util.ts`, never `res.status().json()` directly. Status codes come from `HttpStatus`, error codes from `ErrorCode` (both typed, so unknown values fail to compile) |
 | Status codes | 200 read/update · 201 created · 400 · 401 · 403 · 404 · 409 · 500 · 503 (readiness check: database down) |
 | Idempotency | `POST /api/v1/reservations` requires an `Idempotency-Key` header (UUID). Same key + same user returns the original reservation |
@@ -255,5 +276,18 @@ export const env = envSchema.parse(process.env);
 - Never log passwords, tokens or full request bodies.
 
 ## Logging
-- pino, JSON in production, pretty in development.
-- Each request gets a request ID, included in every log line and in 500 responses.
+- pino: JSON in production, pretty in development, silent in tests.
+- Each request gets a request ID (`X-Request-Id` header). It is logged with every unhandled error and returned in 500 responses.
+
+## Testing
+Integration tests in `backend/tests/` run the real app (Supertest, no open port) against a **real PostgreSQL test database**, because the important rules (no overselling, one hold per idempotency key, single exit from `PENDING`) live in SQL.
+
+| Rule | Detail |
+|---|---|
+| Separate database | `backend/.env.test` with `NODE_ENV=test` and a `DATABASE_URL` whose name ends in `_test`; the tests refuse any other database, because they empty it |
+| Clean start | Before a run, `tests/setup/global-setup.ts` applies the migrations (`prisma migrate deploy`) and empties every table |
+| One file at a time | Test files share one database, so they run one after another (`fileParallelism: false`) |
+| Check the truth | Stock is read straight from the database (`stockOf`), not through the API under test |
+| Core invariant | After every test, `reserved_quantity` must equal the units held by `PENDING` reservations (`expectStockMatchesPendingHolds`) |
+| Races | Concurrency is tested with many parallel requests (`Promise.all`), e.g. 20 buyers for 5 units |
+| Command | `npm test` (Vitest); it must pass before a backend step is reported done |
