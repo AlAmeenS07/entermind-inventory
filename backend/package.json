@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
-    "build": "tsc && tsc-alias",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node --env-file=.env dist/server.js",
-    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "typecheck": "tsc",
     "test": "vitest run",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",

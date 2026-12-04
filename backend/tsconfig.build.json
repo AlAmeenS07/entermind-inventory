@@ -1,0 +1,6 @@
+{
+  // Build only (npm run build): compiles src/ into dist/. tsconfig.json covers every file for the editor and typecheck.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": "src", "outDir": "dist", "noEmit": false },
+  "include": ["src"]
+}
