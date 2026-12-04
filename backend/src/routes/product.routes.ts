@@ -1,3 +1,10 @@
+/**
+ * Product routes
+ *
+ * - Customer catalogue: any signed-in user (401 without a valid token).
+ * - Admin routes: a valid token (401) and the ADMIN role (403) for every route.
+ */
+
 import { Router } from 'express';
 
 import { authenticate } from '@/di/auth.container';
@@ -17,7 +24,6 @@ import {
 
 export const productRoutes = Router();
 
-// Customer catalogue: any signed-in user (401 without a valid token).
 productRoutes.get(
   '/',
   authenticate,
@@ -27,7 +33,6 @@ productRoutes.get(
 
 export const adminProductRoutes = Router();
 
-// Every admin product route: a valid access token (401 otherwise) and the ADMIN role (403 otherwise).
 adminProductRoutes.use(authenticate, authorize(Role.ADMIN));
 
 adminProductRoutes.get(

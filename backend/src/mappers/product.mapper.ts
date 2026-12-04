@@ -1,3 +1,9 @@
+/**
+ * Product mappers
+ *
+ * Turn a database product into the customer or admin response.
+ */
+
 import type { AdminProductResponse, ProductResponse } from '@/dtos/product.dto';
 import type { Product } from '@/generated/prisma/client';
 

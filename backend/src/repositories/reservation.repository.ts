@@ -1,3 +1,19 @@
+/**
+ * Reservation repository
+ *
+ * All reservation reads and writes.
+ * - The deadline is set with the database clock, the same clock every expiry check uses. It is
+ *   read back as epoch milliseconds, because the pg adapter drops the time-zone offset of
+ *   timestamps from raw queries, and a plain number cannot shift.
+ * - createPending: if a retry with the same key is still running, PostgreSQL makes the insert wait,
+ *   then fails it with a unique violation (turned into DuplicateIdempotencyKeyError).
+ * - Lists read the page and the total in one transaction and sort by time then id. The status
+ *   filter matches what the customer sees: EXPIRED also covers overdue PENDING rows.
+ * - markCompleted / markCancelled / markExpired are raw SQL with "status = 'PENDING'" and now():
+ *   the only way out of PENDING. If complete, cancel and expiry race, PostgreSQL runs them one
+ *   after the other and only the first one matches the row.
+ */
+
 import { DuplicateIdempotencyKeyError } from '@/errors/duplicate-idempotency-key.error';
 import {
   type CancelledBy,
@@ -17,10 +33,8 @@ import type {
 } from '@/interfaces/reservation/reservation.repository.interface';
 import { escapeLikePattern } from '@/utils/like-pattern.util';
 
-// Prisma's code for "a unique constraint was violated".
 const UNIQUE_VIOLATION = 'P2002';
 
-// Lines with their product names, in a stable order.
 const DETAIL_INCLUDE = {
   items: {
     include: { product: { select: { name: true } } },
@@ -29,8 +43,6 @@ const DETAIL_INCLUDE = {
   user: { select: { id: true, email: true } },
 } satisfies Prisma.ReservationInclude;
 
-// The status filter as the customer sees statuses: PENDING only while time is left, EXPIRED also
-// covers PENDING rows past their deadline that the expiry job has not marked yet.
 function statusCondition(
   status: ReservationStatus | undefined,
   now: Date,
@@ -75,9 +87,6 @@ export class ReservationRepository implements IReservationRepository {
     { userId, idempotencyKey, ttlMinutes }: CreatePendingReservationData,
     db: DbClient = this.prisma,
   ): Promise<string> {
-    // The database clock decides the deadline, the same clock the expiry checks use. It comes
-    // back as epoch milliseconds: the pg adapter drops the time-zone offset of timestamps
-    // returned by raw queries (22:18+05:30 would arrive as 22:18 UTC), a plain number cannot shift.
     const [deadline] = await db.$queryRaw<{ expiresAtMs: number }[]>`
       SELECT extract(epoch FROM now() + make_interval(mins => ${ttlMinutes}::int))::float8 * 1000
         AS "expiresAtMs"`;
@@ -85,8 +94,6 @@ export class ReservationRepository implements IReservationRepository {
       throw new Error('The database returned no time');
     }
     try {
-      // If a retry with the same key is still running, PostgreSQL makes this insert wait for it,
-      // then fails it with a unique violation once the other one commits.
       const reservation = await db.reservation.create({
         data: { userId, idempotencyKey, expiresAt: new Date(deadline.expiresAtMs) },
         select: { id: true },
@@ -120,7 +127,6 @@ export class ReservationRepository implements IReservationRepository {
     skip,
     take,
   }: ReservationFilter): Promise<ReservationPage> {
-    // Undefined conditions are skipped by Prisma, so each filter applies only when given.
     const where: Prisma.ReservationWhereInput = {
       userId,
       user: customerSearch
@@ -128,9 +134,7 @@ export class ReservationRepository implements IReservationRepository {
         : undefined,
       ...statusCondition(status, new Date()),
     };
-    // One transaction: the page and the total come from the same snapshot.
     const [reservations, total] = await this.prisma.$transaction([
-      // id breaks ties between equal times, so pages never repeat or skip a reservation.
       this.prisma.reservation.findMany({
         where,
         include: DETAIL_INCLUDE,
@@ -144,9 +148,6 @@ export class ReservationRepository implements IReservationRepository {
     return page;
   }
 
-  // Raw SQL so the deadline is checked with the database clock (now()), the same clock that set
-  // it. "status = 'PENDING'" makes this the only way out of PENDING: if complete, cancel and
-  // expiry race, PostgreSQL runs them one after the other and only the first matches the row.
   async markCompleted(id: string, db: DbClient = this.prisma): Promise<boolean> {
     const updatedRows = await db.$executeRaw`
       UPDATE reservations
@@ -161,7 +162,6 @@ export class ReservationRepository implements IReservationRepository {
     cancelledBy: CancelledBy,
     db: DbClient = this.prisma,
   ): Promise<boolean> {
-    // Same single exit from PENDING as markCompleted.
     const updatedRows = await db.$executeRaw`
       UPDATE reservations
       SET status = 'CANCELLED', cancelled_at = now(), cancelled_by = ${cancelledBy}::"CancelledBy",
@@ -172,9 +172,7 @@ export class ReservationRepository implements IReservationRepository {
   }
 
   async lockOverdue(limit: number, db: DbClient): Promise<OverdueBatch> {
-    // FOR UPDATE locks the rows until the transaction ends. SKIP LOCKED passes over rows another
-    // transaction holds (a complete or cancel in progress, or a second server's expiry run)
-    // instead of waiting for them: each run takes only rows nobody else is working on.
+    // FOR UPDATE SKIP LOCKED: overlapping expiry runs each take different rows, never the same.
     const rows = await db.$queryRaw<{ id: string }[]>`
       SELECT id FROM reservations
       WHERE status = 'PENDING' AND expires_at <= now()
@@ -194,7 +192,6 @@ export class ReservationRepository implements IReservationRepository {
   }
 
   async markExpired(ids: string[], db: DbClient = this.prisma): Promise<number> {
-    // The same single exit from PENDING as markCompleted and markCancelled.
     const updatedRows = await db.$executeRaw`
       UPDATE reservations
       SET status = 'EXPIRED', expired_at = now(), updated_at = now()

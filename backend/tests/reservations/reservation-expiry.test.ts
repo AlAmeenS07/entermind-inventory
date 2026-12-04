@@ -1,3 +1,13 @@
+/**
+ * Reservation expiry tests
+ *
+ * The background job calls expireOverdue() every 30 seconds; these tests call it directly.
+ * - Only overdue reservations expire, and their stock is released.
+ * - An overdue reservation shows as EXPIRED even before the job runs.
+ * - Two runs at the same moment (like two server copies; SKIP LOCKED splits the rows) release once.
+ * - A cancel after expiry is refused and releases nothing again.
+ */
+
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { disconnectDatabase } from '@/db/prisma.client';
@@ -27,7 +37,6 @@ afterEach(expectStockMatchesPendingHolds);
 
 afterAll(disconnectDatabase);
 
-// The background job calls expireOverdue() every 30 seconds; the tests call it directly.
 describe('expiry', () => {
   it('releases the stock of overdue reservations and leaves the others alone', async () => {
     const product = await createProduct(adminToken, 10);
@@ -67,7 +76,6 @@ describe('expiry', () => {
       await makeOverdue(created.body.data.reservation.id);
     }
 
-    // Like two server copies sweeping at the same moment (SKIP LOCKED splits the rows).
     await Promise.all([reservationService.expireOverdue(), reservationService.expireOverdue()]);
 
     expect(await stockOf(product.id)).toEqual({ total: 10, reserved: 0 });

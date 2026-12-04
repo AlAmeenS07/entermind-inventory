@@ -1,3 +1,10 @@
+/**
+ * Admin reservation tests
+ *
+ * An admin cancel releases the stock and records who cancelled it. An admin cancel racing a
+ * customer complete has exactly one winner. Admin routes are for admins only (403 and 401).
+ */
+
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { disconnectDatabase } from '@/db/prisma.client';

@@ -1,3 +1,13 @@
+/**
+ * Reservation schemas
+ *
+ * Request validation for the reservation endpoints.
+ * - Create body: { items: [{ productId, quantity }] }.
+ * - Idempotency-Key header: the same key on every retry of one checkout, so a retry never reserves twice.
+ * - Customer list: ?status=PENDING&page=1&limit=20; no status means every status.
+ * - Admin list: also ?search=, part of the customer's email; blank means no search.
+ */
+
 import { z } from 'zod';
 
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '@/constants/pagination.constants';
@@ -9,7 +19,6 @@ import {
 } from '@/constants/reservation.constants';
 import { ReservationStatus } from '@/generated/prisma/client';
 
-// POST /reservations body: { items: [{ productId, quantity }] }
 export const createReservationSchema = z.object({
   items: z
     .array(
@@ -27,7 +36,6 @@ export const createReservationSchema = z.object({
 });
 export type CreateReservationRequest = z.infer<typeof createReservationSchema>;
 
-// The same key on every retry of one checkout, so a retry never reserves twice.
 export const createReservationHeadersSchema = z.object({
   [IDEMPOTENCY_KEY_HEADER]: z.uuid({ error: 'Idempotency-Key header must be a UUID' }),
 });
@@ -36,7 +44,6 @@ export type CreateReservationHeaders = z.infer<typeof createReservationHeadersSc
 export const reservationIdParamsSchema = z.object({ id: z.uuid() });
 export type ReservationIdParams = z.infer<typeof reservationIdParamsSchema>;
 
-// GET /reservations?status=PENDING&page=1&limit=20. No status means every status.
 export const listReservationsQuerySchema = z.object({
   status: z.enum(ReservationStatus).optional(),
   page: z.coerce.number().int().min(1).default(DEFAULT_PAGE),
@@ -44,8 +51,6 @@ export const listReservationsQuerySchema = z.object({
 });
 export type ListReservationsQuery = z.infer<typeof listReservationsQuerySchema>;
 
-// GET /admin/reservations?status=PENDING&search=asha&page=1&limit=20. search matches part of the
-// customer's email; an empty or blank search means "no search".
 export const adminListReservationsQuerySchema = listReservationsQuerySchema.extend({
   search: z
     .string()

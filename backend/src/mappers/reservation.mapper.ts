@@ -1,3 +1,11 @@
+/**
+ * Reservation mappers
+ *
+ * Turn a database reservation into the customer or admin response.
+ * A PENDING reservation past its deadline is shown as EXPIRED, even before the expiry job
+ * has marked it, so the customer never sees a misleading "pending".
+ */
+
 import type {
   AdminReservationResponse,
   ReservationItemResponse,
@@ -6,8 +14,6 @@ import type {
 import { ReservationStatus } from '@/generated/prisma/client';
 import type { ReservationDetail } from '@/interfaces/reservation/reservation.repository.interface';
 
-// A PENDING reservation past its deadline is already expired for the customer, even if the
-// expiry job has not marked it yet.
 function effectiveStatus(reservation: ReservationDetail, now: Date): ReservationStatus {
   const isOverdue =
     reservation.status === ReservationStatus.PENDING && reservation.expiresAt <= now;

@@ -1,3 +1,9 @@
+/**
+ * User repository interface
+ *
+ * Finds and creates users.
+ */
+
 import type { Role, User } from '@/generated/prisma/client';
 
 export type CreateUserData = {

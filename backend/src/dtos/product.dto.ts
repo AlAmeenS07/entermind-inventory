@@ -1,6 +1,13 @@
+/**
+ * Product DTOs
+ *
+ * - Customer view: only what is needed to choose and reserve (no reserved count, no status).
+ * - Admin view: full stock details and status.
+ * availableQuantity is always totalQuantity - reservedQuantity.
+ */
+
 import type { PaginationResponse } from './pagination.dto';
 
-// What a customer sees: only what is needed to choose and reserve. No reserved count or status.
 export type ProductResponse = {
   id: string;
   name: string;
@@ -19,7 +26,6 @@ export type AdminProductListResponse = {
   pagination: PaginationResponse;
 };
 
-// What an admin sees about a product: stock details and status included.
 export type AdminProductResponse = {
   id: string;
   name: string;
@@ -27,7 +33,6 @@ export type AdminProductResponse = {
   priceMinor: number;
   totalQuantity: number;
   reservedQuantity: number;
-  // totalQuantity - reservedQuantity: what customers can still reserve.
   availableQuantity: number;
   isActive: boolean;
   createdAt: string;

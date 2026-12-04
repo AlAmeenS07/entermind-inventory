@@ -1,3 +1,14 @@
+/**
+ * Auth service
+ *
+ * - Public sign-up always creates customers; admins come only from the seed.
+ * - Each login endpoint passes the only role it accepts. Every failure (unknown email, wrong
+ *   password, wrong role) gets the same message, so attackers cannot discover which emails
+ *   are registered or which accounts are admins.
+ * - Refresh issues only a new access token; the refresh token stays the same until it expires
+ *   or the user logs out.
+ */
+
 import { ErrorCode } from '@/constants/error-code.constants';
 import type { AuthResponse, UserResponse } from '@/dtos/auth.dto';
 import { ConflictError, UnauthorizedError } from '@/errors/app.error';
@@ -25,12 +36,10 @@ export class AuthService implements IAuthService {
     }
 
     const passwordHash = await this.passwordService.hash(password);
-    // Public sign-up always creates customers; admins come only from the seed.
     const user = await this.userRepository.create({ email, passwordHash, role: Role.CUSTOMER });
     return this.startSession(user);
   }
 
-  // Each login endpoint passes the only role it accepts (customer or admin login).
   async login({ email, password }: LoginRequest, role: Role): Promise<AuthSession> {
     const user = await this.userRepository.findByEmail(email);
     const passwordMatches = user
@@ -38,14 +47,11 @@ export class AuthService implements IAuthService {
       : false;
 
     if (!user || !passwordMatches || user.role !== role) {
-      // One message for every case (unknown email, wrong password, wrong role), so attackers
-      // cannot discover which emails are registered or which accounts are admins.
       throw new UnauthorizedError(ErrorCode.INVALID_CREDENTIALS, 'Invalid email or password');
     }
     return this.startSession(user);
   }
 
-  // Issues only a new access token: the refresh token stays the same until it expires or logout.
   async refresh(refreshToken: string | undefined): Promise<AuthResponse> {
     if (!refreshToken) {
       throw new UnauthorizedError();

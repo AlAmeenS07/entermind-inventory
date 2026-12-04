@@ -1,4 +1,9 @@
+/**
+ * Health repository interface
+ *
+ * ping() resolves when the database answers and rejects with the driver error when it does not.
+ */
+
 export interface IHealthRepository {
-  // Resolves when the database answers; rejects with the driver error when it does not.
   ping(): Promise<void>;
 }

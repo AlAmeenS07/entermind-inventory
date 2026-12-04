@@ -1,3 +1,15 @@
+/**
+ * Product service
+ *
+ * Business rules for products.
+ * - Customers only ever see active products. The admin status filter maps to the isActive flag
+ *   (ALL means no filter).
+ * - Price changes never touch existing reservations: each item stores its own unit price.
+ * - Deactivating a product keeps its pending reservations valid; only new ones are blocked.
+ * - adjustStock: the repository checks the rules and writes in one atomic statement. When nothing
+ *   was written, the fresh row is read only to explain why, for a helpful message.
+ */
+
 import { ErrorCode } from '@/constants/error-code.constants';
 import { POSTGRES_INT_MAX, ProductStatusFilter } from '@/constants/product.constants';
 import type {
@@ -20,7 +32,6 @@ import type {
   UpdateProductRequest,
 } from '@/schemas/product.schema';
 
-// The API's status words → the database flag. ALL means "do not filter".
 const IS_ACTIVE_BY_STATUS: Record<ProductStatusFilter, boolean | undefined> = {
   [ProductStatusFilter.ALL]: undefined,
   [ProductStatusFilter.ACTIVE]: true,
@@ -35,7 +46,6 @@ export class ProductService implements IProductService {
     page,
     limit,
   }: CustomerProductsQuery): Promise<ProductListResponse> {
-    // Customers only ever see active products.
     const result = await this.productRepository.findPage({
       search,
       isActive: true,
@@ -74,21 +84,17 @@ export class ProductService implements IProductService {
     return response;
   }
 
-  // Price changes never touch existing reservations: each reservation item stores its own
-  // unit price at the moment it was reserved.
   async update(id: string, input: UpdateProductRequest): Promise<AdminProductResponse> {
     const response = await this.applyUpdate(id, input);
     return response;
   }
 
-  // Pending reservations of a deactivated product stay valid; only new reservations are blocked.
   async setActive(id: string, isActive: boolean): Promise<AdminProductResponse> {
     const response = await this.applyUpdate(id, { isActive });
     return response;
   }
 
   async adjustStock(id: string, delta: number): Promise<AdminProductResponse> {
-    // The repository checks the rules and writes in one atomic statement.
     const adjusted = await this.productRepository.adjustStock(id, delta);
     const product = await this.productRepository.findById(id);
     if (!product) {
@@ -96,7 +102,6 @@ export class ProductService implements IProductService {
     }
 
     if (!adjusted) {
-      // Nothing was written; the fresh row only explains why, for a helpful message.
       if (product.totalQuantity + delta > POSTGRES_INT_MAX) {
         throw new ConflictError(
           ErrorCode.STOCK_LIMIT_EXCEEDED,

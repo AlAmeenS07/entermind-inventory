@@ -1,3 +1,10 @@
+/**
+ * Reservation container
+ *
+ * Wires the reservation feature once: the transaction manager, repositories, service,
+ * controller and the background expiry job.
+ */
+
 import { ReservationController } from '@/controllers/reservation.controller';
 import { prisma } from '@/db/prisma.client';
 import { PrismaTransactionManager } from '@/db/prisma-transaction.manager';
@@ -8,7 +15,6 @@ import { ProductRepository } from '@/repositories/product.repository';
 import { ReservationRepository } from '@/repositories/reservation.repository';
 import { ReservationService } from '@/services/reservation.service';
 
-// Wires the reservation feature once: each class receives its dependencies through its constructor.
 const transactionManager = new PrismaTransactionManager(prisma);
 const productRepository = new ProductRepository(prisma);
 const reservationRepository = new ReservationRepository(prisma);

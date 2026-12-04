@@ -1,3 +1,14 @@
+/**
+ * Create reservation tests
+ *
+ * - Reserving holds stock (total stays, reserved goes up), locks the price and sets a
+ *   10-minute deadline.
+ * - Never oversells under a race, is all or nothing, does not deadlock, and refuses inactive products.
+ * - Idempotency: retries (one after another or at the same moment) return the same reservation
+ *   and hold stock once; the same key with other items is refused; keys are per customer.
+ * After every test, no unit is held twice or lost.
+ */
+
 import { randomUUID } from 'node:crypto';
 
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -26,7 +37,6 @@ beforeAll(async () => {
   customerToken = await createCustomer();
 });
 
-// After every test, no unit is held twice or lost.
 afterEach(expectStockMatchesPendingHolds);
 
 afterAll(disconnectDatabase);
@@ -46,7 +56,6 @@ describe('POST /reservations', () => {
     expect(reservation.totalMinor).toBe(75_000);
     const msLeft = new Date(reservation.expiresAt).getTime() - Date.now();
     expect(Math.abs(msLeft - TEN_MINUTES_MS)).toBeLessThan(CLOCK_TOLERANCE_MS);
-    // Held, not sold: total stays, reserved goes up.
     expect(await stockOf(product.id)).toEqual({ total: 10, reserved: 3 });
   });
 

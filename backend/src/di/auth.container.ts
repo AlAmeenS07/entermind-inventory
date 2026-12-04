@@ -1,3 +1,10 @@
+/**
+ * Auth container
+ *
+ * Wires the auth feature once: each class receives its dependencies through its constructor.
+ * Also builds the authenticate middleware that every protected route uses.
+ */
+
 import { env } from '@/config/env.config';
 import { AuthController } from '@/controllers/auth.controller';
 import { prisma } from '@/db/prisma.client';
@@ -11,7 +18,6 @@ import { AuthService } from '@/services/auth.service';
 import { PasswordService } from '@/services/password.service';
 import { TokenService } from '@/services/token.service';
 
-// Wires the auth feature once: each class receives its dependencies through its constructor.
 const userRepository = new UserRepository(prisma);
 const refreshTokenRepository = new RefreshTokenRepository(prisma);
 const passwordService = new PasswordService(env.BCRYPT_SALT_ROUNDS);
@@ -29,5 +35,4 @@ export const authService: IAuthService = new AuthService(
 );
 export const authController: IAuthController = new AuthController(authService);
 
-// Used by every protected route (this feature's /me now, products and reservations later).
 export const authenticate = createAuthenticate(tokenService);

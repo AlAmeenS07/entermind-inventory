@@ -1,3 +1,9 @@
+/**
+ * Error codes
+ *
+ * Every error code the API can answer with. The matching type accepts only these codes.
+ */
+
 export const ErrorCode = {
   VALIDATION_FAILED: 'VALIDATION_FAILED',
   UNAUTHENTICATED: 'UNAUTHENTICATED',
@@ -18,5 +24,4 @@ export const ErrorCode = {
   DATABASE_UNAVAILABLE: 'DATABASE_UNAVAILABLE',
 } as const;
 
-// Lets ErrorCode also be used as a type: only the codes listed above are accepted.
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

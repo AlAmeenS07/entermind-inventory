@@ -1,3 +1,9 @@
+/**
+ * HTTP status codes
+ *
+ * The status codes the API uses. The matching type accepts only these codes.
+ */
+
 export const HttpStatus = {
   OK: 200,
   CREATED: 201,
@@ -10,5 +16,4 @@ export const HttpStatus = {
   SERVICE_UNAVAILABLE: 503,
 } as const;
 
-// Lets HttpStatus also be used as a type: only the codes listed above are accepted.
 export type HttpStatus = (typeof HttpStatus)[keyof typeof HttpStatus];

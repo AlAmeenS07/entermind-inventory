@@ -1,6 +1,12 @@
+/**
+ * Auth DTOs
+ *
+ * What the client may see about a user (never the password hash), and the body of
+ * register, login and refresh. The refresh token travels only in its httpOnly cookie.
+ */
+
 import type { Role } from '@/generated/prisma/client';
 
-// What the client may see about a user: never the password hash.
 export type UserResponse = {
   id: string;
   email: string;
@@ -8,7 +14,6 @@ export type UserResponse = {
   createdAt: string;
 };
 
-// Body of register, login and refresh. The refresh token travels only in its httpOnly cookie.
 export type AuthResponse = {
   user: UserResponse;
   accessToken: string;

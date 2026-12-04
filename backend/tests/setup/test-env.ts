@@ -1,10 +1,15 @@
+/**
+ * Test env
+ *
+ * Loads .env.test (when present; CI can pass real variables instead). The tests empty the
+ * database, so they refuse to run unless its name ends in _test (for example inventory_test).
+ */
+
 import { existsSync } from 'node:fs';
 
 const TEST_ENV_FILE = '.env.test';
-// The tests empty the database, so they only ever run against one named like inventory_test.
 const TEST_DATABASE_SUFFIX = '_test';
 
-// Loads .env.test (when present; CI can pass real variables instead) and checks the database.
 export function loadTestEnv(): void {
   if (existsSync(TEST_ENV_FILE)) {
     process.loadEnvFile(TEST_ENV_FILE);

@@ -66,7 +66,7 @@ Common roles: `routes`, `controller`, `service`, `repository`, `mapper`, `schema
 - Functions do one thing. Around 40 lines is a signal to split.
 - Files stay small and focused: aim for ≤ 200 lines and one main responsibility per file. Split instead of growing a file.
 - No magic numbers or strings. They go in `*.constants.ts`.
-- Comments explain **why**, not what. No commented-out code.
+- Comments: every file starts with one `/** ... */` header that names the file and says what it does and why (tiny files: 1–3 lines). No comments inside the code, except a rare one-line note at genuinely tricky logic (for example concurrency or locking). Never repeat what the code says. No commented-out code.
 - No `console.log`. Use the logger (backend) or nothing (frontend).
 - No dead code, unused exports or unused dependencies.
 - Biome formats and lints; `npm run check` must pass with 0 warnings in every app the step touches before it is reported done.

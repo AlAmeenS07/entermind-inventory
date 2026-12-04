@@ -1,3 +1,9 @@
+/**
+ * Refresh token repository interface
+ *
+ * Stores, finds and revokes refresh tokens (only their hashes are stored).
+ */
+
 import type { RefreshToken } from '@/generated/prisma/client';
 
 export type CreateRefreshTokenData = {

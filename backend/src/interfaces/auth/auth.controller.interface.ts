@@ -1,3 +1,9 @@
+/**
+ * Auth controller interface
+ *
+ * The HTTP handlers of the auth feature.
+ */
+
 import type { Request, Response } from 'express';
 
 import type { LoginRequest, RegisterRequest } from '@/schemas/auth.schema';

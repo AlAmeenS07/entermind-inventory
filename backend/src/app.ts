@@ -1,3 +1,12 @@
+/**
+ * App
+ *
+ * Builds the Express app without starting it, so tests can use it without opening a port.
+ * Order matters: the request id comes first, so every response (errors too) carries one.
+ * CORS allows credentials, so the browser can send the refresh-token cookie.
+ * The 404 handler and the error handler come last, so every failure becomes the standard JSON error.
+ */
+
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
@@ -13,14 +22,11 @@ import { healthRoutes } from '@/routes/health.routes';
 import { adminProductRoutes, productRoutes } from '@/routes/product.routes';
 import { adminReservationRoutes, reservationRoutes } from '@/routes/reservation.routes';
 
-// Builds the app without starting it, so tests can use it without opening a port.
 export function createApp(): Express {
   const app = express();
 
-  // First, so every response (errors included) carries a request id.
   app.use(requestId);
   app.use(helmet());
-  // credentials: lets the browser send the refresh-token cookie from the frontend's origin.
   app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
   app.use(express.json());
   app.use(cookieParser());
@@ -32,7 +38,6 @@ export function createApp(): Express {
   app.use(`${API_V1_PREFIX}/reservations`, reservationRoutes);
   app.use(`${API_V1_PREFIX}/admin/reservations`, adminReservationRoutes);
 
-  // Last: unknown URLs, then every error, become the standard JSON error body.
   app.use(notFound);
   app.use(errorHandler);
 

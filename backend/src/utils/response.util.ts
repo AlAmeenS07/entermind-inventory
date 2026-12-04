@@ -1,9 +1,15 @@
+/**
+ * Response util
+ *
+ * The two response shapes every endpoint uses ({ data } and { error }), so clients can rely on them.
+ * requestId appears only on 500 responses, so a user can report the problem and we can find its log line.
+ */
+
 import type { Response } from 'express';
 
 import type { ErrorCode } from '@/constants/error-code.constants';
 import { HttpStatus } from '@/constants/http.constants';
 
-// The two response shapes every endpoint uses, so clients can rely on them.
 export type ApiSuccessResponse<T> = {
   data: T;
 };
@@ -13,7 +19,6 @@ export type ApiErrorResponse = {
     code: ErrorCode;
     message: string;
     details?: unknown;
-    // Only on 500 responses: lets a user report the problem and lets us find its log line.
     requestId?: string;
   };
 };

@@ -1,3 +1,16 @@
+/**
+ * Server
+ *
+ * Starts the app in this order:
+ * 1. Checks the database first (fail fast: without it no request can succeed).
+ * 2. Accepts HTTP requests.
+ * 3. Starts the expiry job, which gives stock back from overdue reservations every 30 seconds.
+ * 4. Stops cleanly on SIGINT (Ctrl+C) or SIGTERM (Docker or a cloud host):
+ *    the expiry job first, then HTTP, then the database, because each one still needs the next.
+ *    If shutdown hangs, the process is forced to exit after a timeout.
+ * Express 5 calls the listen callback on failure too (for example, port in use).
+ */
+
 import type { Server } from 'node:http';
 
 import type { Express } from 'express';
@@ -12,7 +25,6 @@ import { logger } from '@/utils/logger.util';
 
 function listen(app: Express, port: number): Promise<Server> {
   return new Promise((resolve, reject) => {
-    // Express 5 calls this callback on failure too (e.g. port already in use), passing the error.
     const server = app.listen(port, (error) => (error ? reject(error) : resolve(server)));
   });
 }
@@ -26,7 +38,6 @@ function closeServer(server: Server): Promise<void> {
 async function stopServer(server: Server, signal: NodeJS.Signals): Promise<void> {
   logger.info({ signal }, 'Shutting down');
 
-  // If an open request hangs, do not block the deployment forever.
   const forceExit = setTimeout(() => {
     logger.error('Shutdown timed out, forcing exit');
     process.exit(1);
@@ -34,11 +45,9 @@ async function stopServer(server: Server, signal: NodeJS.Signals): Promise<void>
   forceExit.unref();
 
   try {
-    // The expiry job first: it waits for a run in progress, which needs the database.
     await reservationExpiryJob.stop();
     logger.info('Reservation expiry job stopped');
 
-    // Then HTTP: requests that are still finishing may need the database.
     await closeServer(server);
     logger.info('HTTP server closed');
 
@@ -51,19 +60,15 @@ async function stopServer(server: Server, signal: NodeJS.Signals): Promise<void>
 }
 
 async function startServer(): Promise<void> {
-  // 1. Fail fast: without the database no request can succeed, so do not accept traffic.
   await healthService.checkDatabase();
   logger.info('Database connected');
 
-  // 2. Accept HTTP requests.
   const server = await listen(createApp(), env.PORT);
   logger.info({ port: env.PORT }, 'Server listening');
 
-  // 3. Give stock back from reservations that run out of time (every 30 seconds).
   reservationExpiryJob.start();
   logger.info('Reservation expiry job started');
 
-  // 4. Stop cleanly on Ctrl+C (SIGINT) or when Docker / a cloud host stops the process (SIGTERM).
   process.once('SIGINT', (signal) => void stopServer(server, signal));
   process.once('SIGTERM', (signal) => void stopServer(server, signal));
 }

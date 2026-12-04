@@ -1,3 +1,12 @@
+/**
+ * Reservation routes
+ *
+ * - Customer routes: a valid token (401) and the CUSTOMER role (403).
+ * - complete and cancel are actions, not field edits: each moves the reservation out of
+ *   PENDING and changes stock.
+ * - Admin routes: a valid token (401) and the ADMIN role (403).
+ */
+
 import { Router } from 'express';
 
 import { authenticate } from '@/di/auth.container';
@@ -15,7 +24,6 @@ import {
 
 export const reservationRoutes = Router();
 
-// Every customer reservation route: a valid access token (401) and the CUSTOMER role (403).
 reservationRoutes.use(authenticate, authorize(Role.CUSTOMER));
 
 reservationRoutes.post(
@@ -33,7 +41,6 @@ reservationRoutes.get(
   validate({ params: reservationIdParamsSchema }),
   reservationController.getById,
 );
-// Actions, not field edits: each one moves the reservation out of PENDING and changes stock.
 reservationRoutes.post(
   '/:id/complete',
   validate({ params: reservationIdParamsSchema }),
@@ -47,7 +54,6 @@ reservationRoutes.post(
 
 export const adminReservationRoutes = Router();
 
-// Every admin reservation route: a valid access token (401) and the ADMIN role (403).
 adminReservationRoutes.use(authenticate, authorize(Role.ADMIN));
 
 adminReservationRoutes.get(

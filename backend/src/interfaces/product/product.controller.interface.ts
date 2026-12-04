@@ -1,3 +1,9 @@
+/**
+ * Product controller interface
+ *
+ * The HTTP handlers for the customer catalogue and the admin product screens.
+ */
+
 import type { Request, Response } from 'express';
 
 import type {

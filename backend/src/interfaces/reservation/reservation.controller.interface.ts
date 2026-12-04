@@ -1,3 +1,9 @@
+/**
+ * Reservation controller interface
+ *
+ * The HTTP handlers for customer and admin reservations.
+ */
+
 import type { Request, Response } from 'express';
 
 import type { CreateReservationRequest, ReservationIdParams } from '@/schemas/reservation.schema';

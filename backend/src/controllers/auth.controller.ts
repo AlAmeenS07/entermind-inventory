@@ -1,3 +1,15 @@
+/**
+ * Auth controller
+ *
+ * HTTP handlers for register, login, admin login, refresh, logout and me.
+ * The refresh token lives in a cookie that is:
+ * - httpOnly: JavaScript cannot read it (safe from XSS).
+ * - SameSite=Strict: other sites cannot make the browser send it (safe from CSRF).
+ * - Secure in production: sent over HTTPS only.
+ * Refresh leaves the cookie as it is and returns only a new access token.
+ * Handlers are arrow properties, not methods, so `this` stays bound when Express calls them.
+ */
+
 import type { CookieOptions, Request, Response } from 'express';
 
 import { env } from '@/config/env.config';
@@ -10,8 +22,6 @@ import type { AuthSession, IAuthService } from '@/interfaces/auth/auth.service.i
 import type { LoginRequest, RegisterRequest } from '@/schemas/auth.schema';
 import { sendSuccess } from '@/utils/response.util';
 
-// httpOnly: JavaScript cannot read it (safe from XSS). SameSite=Strict: other sites cannot make
-// the browser send it (safe from CSRF). Secure: HTTPS only, in production.
 const refreshCookieOptions: CookieOptions = {
   httpOnly: true,
   sameSite: 'strict',
@@ -22,7 +32,6 @@ const refreshCookieOptions: CookieOptions = {
 export class AuthController implements IAuthController {
   constructor(private readonly authService: IAuthService) {}
 
-  // Arrow properties, not methods: Express calls them as plain functions, and this keeps `this` bound.
   register = async (
     req: Request<unknown, unknown, RegisterRequest>,
     res: Response,
@@ -45,7 +54,6 @@ export class AuthController implements IAuthController {
   };
 
   refresh = async (req: Request, res: Response): Promise<void> => {
-    // The cookie is not touched: only a new access token is returned.
     sendSuccess(res, await this.authService.refresh(this.readRefreshToken(req)));
   };
 
@@ -56,7 +64,6 @@ export class AuthController implements IAuthController {
   };
 
   me = async (_req: Request, res: Response): Promise<void> => {
-    // Set by the authenticate middleware, which runs before this route.
     const { user } = res.locals;
     if (!user) {
       throw new UnauthorizedError();

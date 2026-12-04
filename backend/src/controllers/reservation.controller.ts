@@ -1,3 +1,14 @@
+/**
+ * Reservation controller
+ *
+ * HTTP handlers for customer and admin reservations.
+ * Requests arrive already authenticated, authorised and validated (see reservation.routes.ts),
+ * so the signed-in user is always in res.locals.
+ * - create answers 201 for a new reservation, and 200 when a retry gets back the one it already made.
+ * - validate() has already checked the headers and query; Express still types them loosely, so
+ *   the parsed types are stated here.
+ */
+
 import type { Request, Response } from 'express';
 
 import { HttpStatus } from '@/constants/http.constants';
@@ -14,7 +25,6 @@ import type {
 } from '@/schemas/reservation.schema';
 import { sendSuccess } from '@/utils/response.util';
 
-// The signed-in user, set by the authenticate middleware, which runs before every reservation route.
 function currentUserId(res: Response): string {
   const { user } = res.locals;
   if (!user) {
@@ -24,8 +34,6 @@ function currentUserId(res: Response): string {
   return userId;
 }
 
-// Requests reach these handlers already authenticated, authorised and validated
-// (see reservation.routes.ts).
 export class ReservationController implements IReservationController {
   constructor(private readonly reservationService: IReservationService) {}
 
@@ -33,7 +41,6 @@ export class ReservationController implements IReservationController {
     req: Request<unknown, unknown, CreateReservationRequest>,
     res: Response,
   ): Promise<void> => {
-    // validate() already checked the header is a UUID; Express still types headers loosely.
     const headers = req.headers as unknown as CreateReservationHeaders;
     const userId = currentUserId(res);
     const { reservation, replayed } = await this.reservationService.create(
@@ -41,12 +48,10 @@ export class ReservationController implements IReservationController {
       headers[IDEMPOTENCY_KEY_HEADER],
       req.body,
     );
-    // 201 for a new reservation, 200 when a retry gets back the one it already created.
     sendSuccess(res, { reservation }, replayed ? HttpStatus.OK : HttpStatus.CREATED);
   };
 
   list = async (req: Request, res: Response): Promise<void> => {
-    // validate() already put the parsed numbers in req.query; Express still types it as text.
     const query = req.query as unknown as ListReservationsQuery;
     const reservationList = await this.reservationService.list(currentUserId(res), query);
     sendSuccess(res, reservationList);
@@ -68,7 +73,6 @@ export class ReservationController implements IReservationController {
   };
 
   listForAdmin = async (req: Request, res: Response): Promise<void> => {
-    // Same as list: validate() already put the parsed values in req.query.
     const query = req.query as unknown as AdminListReservationsQuery;
     const reservationList = await this.reservationService.listForAdmin(query);
     sendSuccess(res, reservationList);

@@ -1,22 +1,29 @@
+/**
+ * Environment config
+ *
+ * Reads and validates process.env once with Zod. The app fails fast and does not start
+ * with missing or invalid settings.
+ * - NODE_ENV "test" is used by npm test (logging is switched off).
+ * - JWT_SECRET must be long and random: anyone who knows it can forge a login.
+ * - Access tokens are short-lived, so a stolen one stops working quickly.
+ * - Each extra bcrypt round doubles the hashing time; 12 is about 250 ms.
+ */
+
 import { z } from 'zod';
 
 const DEFAULT_PORT = 4000;
 const DEFAULT_ACCESS_TOKEN_MINUTES = 15;
 const DEFAULT_REFRESH_TOKEN_DAYS = 7;
-// Each +1 doubles hashing time; 12 is about 250 ms.
 const DEFAULT_BCRYPT_SALT_ROUNDS = 12;
 const MIN_BCRYPT_SALT_ROUNDS = 10;
 const MAX_BCRYPT_SALT_ROUNDS = 15;
 
 const envSchema = z.object({
-  // test: automated tests (npm test), with logging switched off.
   NODE_ENV: z.enum(['development', 'production', 'test']),
   PORT: z.coerce.number().int().positive().default(DEFAULT_PORT),
   WEB_ORIGIN: z.url(),
   DATABASE_URL: z.url(),
-  // Signs access tokens. Long and random: anyone who knows it can forge a login.
   JWT_SECRET: z.string().min(32),
-  // Short-lived: a stolen access token stops working quickly.
   JWT_ACCESS_EXPIRES_IN_MINUTES: z.coerce
     .number()
     .int()
@@ -43,7 +50,6 @@ export type Env = z.infer<typeof envSchema>;
 
 const parsed = envSchema.safeParse(process.env);
 
-// Fail fast: the app must not start with missing or invalid settings.
 if (!parsed.success) {
   throw new Error(`Invalid environment variables:\n${z.prettifyError(parsed.error)}`);
 }

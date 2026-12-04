@@ -1,3 +1,10 @@
+/**
+ * Admin stock tests
+ *
+ * An admin can never lower stock below what customers hold, and concurrent stock changes
+ * all apply on top of each other (none is lost).
+ */
+
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { disconnectDatabase } from '@/db/prisma.client';

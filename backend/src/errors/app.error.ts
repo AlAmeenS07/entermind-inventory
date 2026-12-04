@@ -1,8 +1,17 @@
+/**
+ * App errors
+ *
+ * AppError is the base for every error the API answers on purpose. The error middleware turns
+ * any AppError into JSON, so a new error type only extends this class (no middleware change).
+ * - ValidationError (400): the request itself is wrong.
+ * - UnauthorizedError (401): not logged in, or the token or credentials are invalid.
+ * - ForbiddenError (403): logged in, but the role is not allowed.
+ * - NotFoundError (404) and ConflictError (409): the code says what was missing or clashed.
+ */
+
 import { ErrorCode } from '@/constants/error-code.constants';
 import { HttpStatus } from '@/constants/http.constants';
 
-// Base for every error the API answers on purpose. The error middleware turns any AppError into
-// a JSON response, so new error types only extend this class (no change to the middleware).
 export abstract class AppError extends Error {
   abstract readonly statusCode: HttpStatus;
 
@@ -16,7 +25,6 @@ export abstract class AppError extends Error {
   }
 }
 
-// 400: the request itself is wrong (bad body, query, params or header).
 export class ValidationError extends AppError {
   readonly statusCode = HttpStatus.BAD_REQUEST;
 
@@ -25,12 +33,10 @@ export class ValidationError extends AppError {
   }
 }
 
-// 404: the code says what was missing (e.g. ROUTE_NOT_FOUND, later RESERVATION_NOT_FOUND).
 export class NotFoundError extends AppError {
   readonly statusCode = HttpStatus.NOT_FOUND;
 }
 
-// 401: not logged in, or the token/credentials are invalid or expired.
 export class UnauthorizedError extends AppError {
   readonly statusCode = HttpStatus.UNAUTHORIZED;
 
@@ -39,7 +45,6 @@ export class UnauthorizedError extends AppError {
   }
 }
 
-// 403: logged in, but the role is not allowed to do this.
 export class ForbiddenError extends AppError {
   readonly statusCode = HttpStatus.FORBIDDEN;
 
@@ -48,7 +53,6 @@ export class ForbiddenError extends AppError {
   }
 }
 
-// 409: the request is valid but clashes with the current state (e.g. EMAIL_TAKEN, later OUT_OF_STOCK).
 export class ConflictError extends AppError {
   readonly statusCode = HttpStatus.CONFLICT;
 }

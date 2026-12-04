@@ -1,3 +1,20 @@
+/**
+ * Product repository
+ *
+ * All product reads and writes.
+ * - Lists read the page and the total in one transaction (the same snapshot) and sort by name
+ *   then id, so pages never repeat or skip a product.
+ * - update is one statement, so there is no gap between "does it exist?" and the write.
+ * Stock changes are raw SQL, because Prisma cannot write a conditional update as one statement.
+ * The check and the write happen together while PostgreSQL locks the row, so no other request
+ * can slip in between "is there enough?" and "take it":
+ * - adjustStock: only if total + delta still covers reserved (checked as bigint, so no overflow).
+ * - reserveStock: only if active and available; a blocked update re-checks after the other commits.
+ * - releaseStock: reserved goes down; the database CHECK stops it below 0, so a bug fails loudly.
+ * - consumeStock: total and reserved both go down, so available stays the same.
+ * Raw SQL skips @updatedAt, so updated_at is set by hand.
+ */
+
 import { POSTGRES_INT_MAX } from '@/constants/product.constants';
 import { Prisma, type PrismaClient, type Product } from '@/generated/prisma/client';
 import type { DbClient } from '@/interfaces/db/transaction-manager.interface';
@@ -10,21 +27,17 @@ import type {
 } from '@/interfaces/product/product.repository.interface';
 import { escapeLikePattern } from '@/utils/like-pattern.util';
 
-// Prisma's code for "the row to update does not exist".
 const RECORD_NOT_FOUND = 'P2025';
 
 export class ProductRepository implements IProductRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async findPage({ search, isActive, skip, take }: ProductFilter): Promise<ProductPage> {
-    // Undefined conditions are skipped by Prisma, so each filter applies only when given.
     const where: Prisma.ProductWhereInput = {
       isActive,
       name: search ? { contains: escapeLikePattern(search), mode: 'insensitive' } : undefined,
     };
-    // One transaction: the page and the total are read from the same snapshot.
     const [products, total] = await this.prisma.$transaction([
-      // id breaks ties between equal names, so pages never repeat or skip a product.
       this.prisma.product.findMany({
         where,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
@@ -49,7 +62,6 @@ export class ProductRepository implements IProductRepository {
 
   async update(id: string, data: UpdateProductData): Promise<Product | null> {
     try {
-      // One statement: no gap between "does it exist?" and the write.
       const product = await this.prisma.product.update({ where: { id }, data });
       return product;
     } catch (error) {
@@ -64,10 +76,6 @@ export class ProductRepository implements IProductRepository {
   }
 
   async adjustStock(id: string, delta: number): Promise<boolean> {
-    // Raw SQL: Prisma cannot express "total + delta >= reserved" as one atomic, conditional update.
-    // The check and the write happen in one statement while PostgreSQL locks the row, so a
-    // reservation made at the same moment can never slip in between them. bigint avoids an
-    // integer overflow while checking; updated_at is set by hand because raw SQL skips @updatedAt.
     const updatedRows = await this.prisma.$executeRaw`
       UPDATE products
       SET total_quantity = total_quantity + ${delta}::int, updated_at = now()
@@ -83,9 +91,6 @@ export class ProductRepository implements IProductRepository {
     quantity: number,
     db: DbClient = this.prisma,
   ): Promise<number | null> {
-    // The availability check is part of the UPDATE itself. If another transaction holds the row,
-    // this one waits, then re-checks the condition against the committed values: there is no
-    // moment between "is there enough?" and "take it" where another buyer can slip in.
     const rows = await db.$queryRaw<{ priceMinor: number }[]>`
       UPDATE products
       SET reserved_quantity = reserved_quantity + ${quantity}::int, updated_at = now()
@@ -102,8 +107,6 @@ export class ProductRepository implements IProductRepository {
     quantity: number,
     db: DbClient = this.prisma,
   ): Promise<void> {
-    // A cancelled or expired hold: the units go back to available. The database CHECK keeps
-    // reserved_quantity from going below 0, so a bug here fails loudly instead of corrupting stock.
     const updatedRows = await db.$executeRaw`
       UPDATE products
       SET reserved_quantity = reserved_quantity - ${quantity}::int, updated_at = now()
@@ -118,8 +121,6 @@ export class ProductRepository implements IProductRepository {
     quantity: number,
     db: DbClient = this.prisma,
   ): Promise<void> {
-    // A completed hold: the units leave the warehouse. Both numbers drop, so available stays the
-    // same (those units stopped being available when they were reserved).
     const updatedRows = await db.$executeRaw`
       UPDATE products
       SET total_quantity = total_quantity - ${quantity}::int,

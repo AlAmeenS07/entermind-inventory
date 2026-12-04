@@ -1,8 +1,13 @@
+/**
+ * Password service
+ *
+ * Wraps bcrypt, so the rest of the code depends on IPasswordService, not on the library.
+ */
+
 import { compare, hash } from 'bcryptjs';
 
 import type { IPasswordService } from '@/interfaces/auth/password.service.interface';
 
-// Wraps bcrypt so the rest of the code depends on IPasswordService, not on the library.
 export class PasswordService implements IPasswordService {
   constructor(private readonly saltRounds: number) {}
 

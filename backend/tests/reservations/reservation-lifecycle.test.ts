@@ -1,3 +1,15 @@
+/**
+ * Reservation lifecycle tests
+ *
+ * Each test starts from a product with 10 units and a pending reservation of 3.
+ * - Complete sells the units, is safe to retry, and is refused after the deadline (the stock stays
+ *   held until the expiry job releases it).
+ * - Cancel puts the units back; a completed reservation cannot be cancelled.
+ * - Races: complete against cancel has one winner; 10 cancels at once all succeed (each one
+ *   cancels or sees it already cancelled) but release the stock once.
+ * - Ownership: another customer gets 404, not 403, so they cannot even learn it exists.
+ */
+
 import { randomUUID } from 'node:crypto';
 
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -30,7 +42,6 @@ afterEach(expectStockMatchesPendingHolds);
 
 afterAll(disconnectDatabase);
 
-// A product with 10 units and a pending reservation of 3 of them.
 async function pendingReservation(): Promise<{ product: TestProduct; id: string }> {
   const product = await createProduct(adminToken, 10);
   const response = await reserve(customerToken, [{ productId: product.id, quantity: 3 }]);
@@ -68,7 +79,6 @@ describe('POST /reservations/:id/complete', () => {
 
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe('RESERVATION_EXPIRED');
-    // Still held until the expiry job releases it (see reservation-expiry.test.ts).
     expect(await stockOf(product.id)).toEqual({ total: 10, reserved: 3 });
   });
 });
@@ -125,7 +135,6 @@ describe('complete and cancel racing', () => {
       Array.from({ length: 10 }, () => reservationAction(customerToken, id, 'cancel')),
     );
 
-    // Each one either cancels it or sees it already cancelled: all succeed, stock moves once.
     expect(countStatuses(responses)).toEqual({ 200: 10 });
     expect(await stockOf(product.id)).toEqual({ total: 10, reserved: 0 });
   });
@@ -142,7 +151,6 @@ describe('ownership', () => {
     const complete = await reservationAction(stranger, id, 'complete');
     const cancel = await reservationAction(stranger, id, 'cancel');
 
-    // 404, not 403: a stranger cannot even learn that the reservation exists.
     for (const response of [read, complete, cancel]) {
       expect(response.status).toBe(404);
       expect(response.body.error.code).toBe('RESERVATION_NOT_FOUND');

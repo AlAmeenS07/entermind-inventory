@@ -1,3 +1,10 @@
+/**
+ * Health service
+ *
+ * - checkDatabase(): throws with the real reason (used at startup).
+ * - isDatabaseUp(): never throws (used by the health endpoint).
+ */
+
 import type { IHealthRepository } from '@/interfaces/health/health.repository.interface';
 import type { IHealthService } from '@/interfaces/health/health.service.interface';
 import { logger } from '@/utils/logger.util';

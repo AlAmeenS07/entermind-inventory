@@ -1,3 +1,10 @@
+/**
+ * Refresh token repository
+ *
+ * Stores refresh token hashes. revoke() touches only active tokens, so revoking twice keeps the
+ * original revoked_at.
+ */
+
 import type { PrismaClient, RefreshToken } from '@/generated/prisma/client';
 import type {
   CreateRefreshTokenData,
@@ -16,7 +23,6 @@ export class RefreshTokenRepository implements IRefreshTokenRepository {
   }
 
   async revoke(id: string): Promise<void> {
-    // Only active tokens: revoking twice keeps the original revoked_at.
     await this.prisma.refreshToken.updateMany({
       where: { id, revokedAt: null },
       data: { revokedAt: new Date() },

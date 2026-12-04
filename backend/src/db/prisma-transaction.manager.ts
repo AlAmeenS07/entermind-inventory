@@ -1,9 +1,14 @@
+/**
+ * Prisma transaction manager
+ *
+ * Runs work inside one Prisma interactive transaction: all of it or none of it.
+ * It uses READ COMMITTED (PostgreSQL's default) on purpose: a blocked UPDATE re-checks its
+ * WHERE against the newly committed row, so two buyers can never both take the last unit.
+ */
+
 import type { PrismaClient } from '@/generated/prisma/client';
 import type { DbClient, ITransactionManager } from '@/interfaces/db/transaction-manager.interface';
 
-// Wraps Prisma's interactive transaction. READ COMMITTED (PostgreSQL's default) is what the
-// conditional stock updates rely on: a blocked UPDATE re-checks its WHERE against the newly
-// committed row, so two buyers can never both take the last unit.
 export class PrismaTransactionManager implements ITransactionManager {
   constructor(private readonly prisma: PrismaClient) {}
 

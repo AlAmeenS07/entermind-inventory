@@ -1,3 +1,26 @@
+/**
+ * Reservation service
+ *
+ * Business rules for reserving, completing, cancelling and expiring reservations.
+ * Every change runs in one transaction, so it is all or nothing.
+ * - create: a retry with a key that already succeeded returns the original and holds nothing
+ *   new. The same key with different items is a client bug (409). The reservation row is
+ *   inserted first, so a racing retry waits there before it locks any product.
+ * - If an item cannot be held, the product is read only to explain why (inactive or not enough
+ *   stock); throwing rolls back the whole reservation, including items already held.
+ * - Every transaction locks products in the same order (by id), so two requests that share
+ *   products queue instead of deadlocking.
+ * - complete sells the held units; cancel (customer or admin) makes them available again.
+ *   A retry after success returns the same result. If the status change matched nothing, the
+ *   reservation already left PENDING or its time is up (still PENDING here means the database
+ *   clock already passed the deadline).
+ * - Someone else's reservation answers 404 like a missing one, so ids reveal nothing. The owner
+ *   never changes, so checking it before the transaction is safe.
+ * - expireOverdue (called by the expiry job): expires one locked batch and releases each
+ *   product's total once. If any locked row did not change, it rolls back rather than release
+ *   stock for a reservation that did not expire.
+ */
+
 import { ErrorCode } from '@/constants/error-code.constants';
 import {
   EXPIRY_SWEEP_BATCH_SIZE,
@@ -33,15 +56,11 @@ import type {
 
 type RequestedItem = CreateReservationRequest['items'][number];
 
-// Every transaction locks products in the same order (by id). Two reservations sharing products
-// then queue one after the other instead of each waiting for the other forever (a deadlock).
 function sortByProductId<T extends { productId: string }>(items: T[]): T[] {
   const sorted = [...items].sort((a, b) => a.productId.localeCompare(b.productId));
   return sorted;
 }
 
-// One total per product, sorted by id: an expiry run releases each product once, in the same
-// lock order as everything else.
 function totalsByProduct(
   items: { productId: string; quantity: number }[],
 ): { productId: string; quantity: number }[] {
@@ -55,7 +74,6 @@ function totalsByProduct(
   return sorted;
 }
 
-// "productId:quantity" pairs in a fixed order, so two item lists compare regardless of order.
 function itemsSignature(items: { productId: string; quantity: number }[]): string {
   const signature = items
     .map((item) => `${item.productId}:${item.quantity}`)
@@ -76,7 +94,6 @@ export class ReservationService implements IReservationService {
     idempotencyKey: string,
     input: CreateReservationRequest,
   ): Promise<CreateReservationResult> {
-    // A retry of a request that already succeeded: answer with the original, hold nothing new.
     const existing = await this.reservationRepository.findByIdempotencyKey(userId, idempotencyKey);
     if (existing) {
       const replay = this.replay(existing, input);
@@ -93,8 +110,7 @@ export class ReservationService implements IReservationService {
       };
       return result;
     } catch (error) {
-      // Two copies of the same request ran at once and the other one won. Our transaction was
-      // rolled back (no stock held), so return the winner's reservation.
+      // Lost a race with the same key: our transaction rolled back (nothing held), so return the winner.
       if (!(error instanceof DuplicateIdempotencyKeyError)) {
         throw error;
       }
@@ -130,16 +146,14 @@ export class ReservationService implements IReservationService {
     return response;
   }
 
-  // The sale: the held units leave the warehouse.
   async complete(userId: string, id: string): Promise<ReservationResponse> {
     const reservation = await this.findOwned(userId, id);
     const completed = await this.transactions.run(async (tx) => {
-      // Only the request that moves the reservation out of PENDING touches the stock.
+      // Only the request that moves it out of PENDING touches the stock.
       const changed = await this.reservationRepository.markCompleted(id, tx);
       if (!changed) {
         return null;
       }
-      // Same product order as reserving, so this never deadlocks with a reservation in progress.
       for (const item of sortByProductId(reservation.items)) {
         await this.productRepository.consumeStock(item.productId, item.quantity, tx);
       }
@@ -151,7 +165,6 @@ export class ReservationService implements IReservationService {
     return response;
   }
 
-  // The customer changed their mind: the held units become available again.
   async cancel(userId: string, id: string): Promise<ReservationResponse> {
     const reservation = await this.findOwned(userId, id);
     const cancelled = await this.cancelReservation(reservation, CancelledBy.CUSTOMER);
@@ -159,7 +172,6 @@ export class ReservationService implements IReservationService {
     return response;
   }
 
-  // Every customer's reservations, newest first, with whose they are.
   async listForAdmin({
     status,
     search,
@@ -181,7 +193,6 @@ export class ReservationService implements IReservationService {
     return response;
   }
 
-  // The admin may cancel any customer's PENDING reservation; the same rules as a customer cancel.
   async cancelByAdmin(id: string): Promise<AdminReservationResponse> {
     const reservation = await this.reservationRepository.findById(id);
     if (!reservation) {
@@ -192,8 +203,6 @@ export class ReservationService implements IReservationService {
     return response;
   }
 
-  // Called by the expiry job. Expires one batch of overdue reservations and gives their stock
-  // back, all in one transaction. Returns how many were expired.
   async expireOverdue(): Promise<number> {
     const expiredCount = await this.transactions.run(async (tx) => {
       const batch = await this.reservationRepository.lockOverdue(EXPIRY_SWEEP_BATCH_SIZE, tx);
@@ -201,8 +210,6 @@ export class ReservationService implements IReservationService {
         return 0;
       }
       const expired = await this.reservationRepository.markExpired(batch.reservationIds, tx);
-      // The rows are locked by this transaction, so every one must change. If not, roll back
-      // rather than release stock for a reservation that did not expire.
       if (expired !== batch.reservationIds.length) {
         throw new Error(
           `Expected to expire ${batch.reservationIds.length} reservations, expired ${expired}`,
@@ -216,8 +223,6 @@ export class ReservationService implements IReservationService {
     return expiredCount;
   }
 
-  // Someone else's reservation answers 404 like a missing one, so ids of other users' reservations
-  // reveal nothing. The owner never changes, so checking it before the transaction is safe.
   private async findOwned(userId: string, id: string): Promise<ReservationDetail> {
     const reservation = await this.reservationRepository.findById(id);
     if (!reservation || reservation.userId !== userId) {
@@ -226,13 +231,12 @@ export class ReservationService implements IReservationService {
     return reservation;
   }
 
-  // Shared by customer and admin cancel: PENDING → CANCELLED, then the held units are released.
   private async cancelReservation(
     reservation: ReservationDetail,
     cancelledBy: CancelledBy,
   ): Promise<ReservationDetail> {
     const cancelled = await this.transactions.run(async (tx) => {
-      // Only the request that moves the reservation out of PENDING touches the stock.
+      // Only the request that moves it out of PENDING touches the stock.
       const changed = await this.reservationRepository.markCancelled(
         reservation.id,
         cancelledBy,
@@ -252,8 +256,6 @@ export class ReservationService implements IReservationService {
     return result;
   }
 
-  // The status change matched no row: the reservation already left PENDING, or its time is up.
-  // Returns the reservation as it is when that is already the wanted result (a safe retry).
   private async explainUnchanged(
     id: string,
     wanted: ReservationStatus,
@@ -266,8 +268,6 @@ export class ReservationService implements IReservationService {
     if (status === wanted) {
       return current;
     }
-    // Still PENDING here means the database clock already passed the deadline (the app clock may
-    // lag a few milliseconds behind), so it is expired as well.
     if (status === ReservationStatus.EXPIRED || status === ReservationStatus.PENDING) {
       throw new ConflictError(ErrorCode.RESERVATION_EXPIRED, 'This reservation has expired');
     }
@@ -277,21 +277,19 @@ export class ReservationService implements IReservationService {
     );
   }
 
-  // All or nothing: runs inside one transaction, so any thrown error undoes every step.
   private async reserve(
     userId: string,
     idempotencyKey: string,
     items: RequestedItem[],
     tx: DbClient,
   ): Promise<ReservationDetail> {
-    // The reservation row first: a racing retry with the same key waits here, before it locks
-    // any product.
     const reservationId = await this.reservationRepository.createPending(
       { userId, idempotencyKey, ttlMinutes: RESERVATION_TTL_MINUTES },
       tx,
     );
 
     const lines: ReservationLineData[] = [];
+    // Lock products in id order, so two reservations sharing products never deadlock.
     for (const item of sortByProductId(items)) {
       const unitPriceMinor = await this.productRepository.reserveStock(
         item.productId,
@@ -312,8 +310,6 @@ export class ReservationService implements IReservationService {
     return reservation;
   }
 
-  // Nothing was held for this item; reads the product only to explain why. The caller throws the
-  // result, which rolls back the whole reservation, including items already held.
   private async stockConflict(item: RequestedItem, tx: DbClient): Promise<ConflictError> {
     const product = await this.productRepository.findById(item.productId, tx);
     if (!product?.isActive) {
@@ -337,7 +333,6 @@ export class ReservationService implements IReservationService {
     return insufficient;
   }
 
-  // Same key, same items: the original reservation. Same key, different items: a client bug.
   private replay(
     reservation: ReservationDetail,
     input: CreateReservationRequest,

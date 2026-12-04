@@ -1,3 +1,10 @@
+/**
+ * Authenticate middleware
+ *
+ * Built once in di/auth.container.ts with the token service (an interface, not a class).
+ * A valid "Authorization: Bearer <access token>" sets res.locals.user; anything else is a 401.
+ */
+
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 
 import { UnauthorizedError } from '@/errors/app.error';
@@ -5,8 +12,6 @@ import type { ITokenService } from '@/interfaces/auth/token.service.interface';
 
 const BEARER_PREFIX = 'Bearer ';
 
-// Built once in di/auth.container.ts with the token service it depends on (an interface, not a class).
-// Valid "Authorization: Bearer <access token>": res.locals.user is set. Otherwise: 401.
 export function createAuthenticate(tokenService: ITokenService): RequestHandler {
   return (req: Request, res: Response, next: NextFunction): void => {
     const header = req.headers.authorization;

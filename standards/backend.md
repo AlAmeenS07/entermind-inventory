@@ -158,7 +158,7 @@ export const productController: IProductController = new ProductController(produ
 |---|---|
 | `$executeRaw` / `$queryRaw` tagged templates only, and only inside repositories | Atomic conditional stock updates and `FOR UPDATE SKIP LOCKED` cannot be written with the Prisma query API |
 | Never `$queryRawUnsafe` / `$executeRawUnsafe` | SQL injection risk |
-| One-line comment above every raw query explaining why | Reviewability |
+| The repository's file header explains why each raw query is raw | Reviewability, without comments spread through the code |
 
 ## Schema and migrations
 Every database change is a versioned SQL migration committed to git. `prisma db push` is never used.

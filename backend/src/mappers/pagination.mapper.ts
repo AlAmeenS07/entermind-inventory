@@ -1,3 +1,9 @@
+/**
+ * Pagination mapper
+ *
+ * Builds the pagination block sent with every list.
+ */
+
 import type { PaginationResponse } from '@/dtos/pagination.dto';
 
 export function toPaginationResponse(

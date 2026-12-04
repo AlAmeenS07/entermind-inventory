@@ -1,3 +1,13 @@
+/**
+ * Token service
+ *
+ * - Access tokens: signed JWTs. The algorithm is pinned, which blocks "alg: none" and algorithm
+ *   switching. A valid signature proves we issued the token; a Zod check proves its shape.
+ *   A bad signature, malformed or expired token all mean "not authenticated" (null).
+ * - Refresh tokens: 256 random bits, stored as a SHA-256 hash. SHA-256 (not bcrypt) is enough
+ *   because the token cannot be brute-forced, and a fast, repeatable hash lets us find the row.
+ */
+
 import { createHash, randomBytes } from 'node:crypto';
 
 import { sign, verify } from 'jsonwebtoken';
@@ -16,7 +26,6 @@ import type {
   ITokenService,
 } from '@/interfaces/auth/token.service.interface';
 
-// A valid signature proves we issued the token; this check proves it has the shape we expect.
 const accessTokenClaimsSchema = z.object({ sub: z.uuid(), role: z.enum(Role) });
 
 export type TokenServiceOptions = {
@@ -38,12 +47,10 @@ export class TokenService implements ITokenService {
 
   verifyAccessToken(token: string): AccessTokenPayload | null {
     try {
-      // Pinning the algorithm blocks "alg: none" and algorithm-switching attacks.
       const decoded = verify(token, this.options.jwtSecret, { algorithms: [JWT_ALGORITHM] });
       const claims = accessTokenClaimsSchema.safeParse(decoded);
       return claims.success ? { userId: claims.data.sub, role: claims.data.role } : null;
     } catch {
-      // Bad signature, malformed or expired: all mean "not authenticated".
       return null;
     }
   }
@@ -57,8 +64,6 @@ export class TokenService implements ITokenService {
     };
   }
 
-  // SHA-256 (not bcrypt) is enough: the token is 256 random bits, so it cannot be brute-forced,
-  // and a fast, repeatable hash lets us find the row by it.
   hashRefreshToken(token: string): string {
     return createHash('sha256').update(token).digest('hex');
   }
