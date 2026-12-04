@@ -7,7 +7,7 @@
 |---|---|
 | Customers view products and reserve | Product list with live availability; cart with multiple items |
 | Pending reservations expire after 10 minutes | Countdown timer; status refreshed from the server |
-| Retried requests are safe | Client generates an idempotency key per checkout attempt and reuses it on retry |
+| Retried requests are safe | Client keeps one idempotency key per cart and reuses it on every retry until the cart changes |
 | Customer / admin roles | Route guards per role; admin inventory and reservation views |
 | Validation and error handling | Show API errors (409 out of stock, 403 not owner) clearly |
 

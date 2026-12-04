@@ -12,8 +12,8 @@
 - Each option is scored 1–5 per criterion. Weighted score = Σ(weight × score) / 5, with a maximum of 100.
 - Scores are engineering judgement based on the sourced numbers in each file.
 
-## To be measured after the API is built
-| Metric | Tool | Target |
+## Measurements
+| Metric | Tool | Target / result |
 |--------|------|--------|
-| Req/s and p95 latency, single instance | autocannon / k6 on `POST /reservations` | Baseline for scaling |
-| Oversell count, 50 parallel reserves on 10 units | Integration test | 0 |
+| Req/s and p95 latency, single instance | autocannon / k6 on `POST /reservations` | Not measured yet (production next step) |
+| Oversell count under parallel reserves | Integration test (20 buyers for 5 units) | 0: done, exactly 5 reservations |
