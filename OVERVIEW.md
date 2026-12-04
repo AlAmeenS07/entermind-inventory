@@ -8,10 +8,10 @@ The core promise: **stock is never oversold**, even when many customers reserve 
 | Part | Technology |
 |---|---|
 | Frontend | React 19 + Vite + TypeScript + Tailwind CSS + TanStack Query + Zustand |
-| Backend | Node.js 26 + Express 5 + TypeScript |
-| Database | PostgreSQL 17 via Prisma |
+| Backend | Node.js 24 + Express 5 + TypeScript |
+| Database | PostgreSQL 18 via Prisma |
 | Tests | Vitest + Supertest integration tests against a real PostgreSQL test database |
-| Local run | Locally installed PostgreSQL 17 (connection string in `backend/.env` as `DATABASE_URL`) + two independent npm projects (`backend/`, `frontend/`). Docker is not required; the [README](README.md) has the setup steps and an optional one-line `docker run` for PostgreSQL |
+| Local run | Locally installed PostgreSQL 18 (connection string in `backend/.env` as `DATABASE_URL`) + two independent npm projects (`backend/`, `frontend/`). Docker is not required; the [README](README.md) has the setup steps and an optional one-line `docker run` for PostgreSQL |
 
 ## 2. Roles
 | Role | How the account is created | Can do |

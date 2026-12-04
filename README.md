@@ -7,8 +7,8 @@ The core promise: **stock is never oversold**, even when many customers reserve 
 | Part | Technology |
 |---|---|
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS, TanStack Query, Zustand, React Hook Form, Zod |
-| Backend | Node.js 26, Express 5, TypeScript, Prisma, Zod, JWT |
-| Database | PostgreSQL 17 |
+| Backend | Node.js 24, Express 5, TypeScript, Prisma, Zod, JWT |
+| Database | PostgreSQL 18 |
 | Tests | Vitest + Supertest integration tests against a real PostgreSQL test database |
 
 More detail: [OVERVIEW.md](OVERVIEW.md) (product and design), [technologies/](technologies/) (why each technology), [standards/](standards/) (coding standards).
@@ -18,10 +18,10 @@ More detail: [OVERVIEW.md](OVERVIEW.md) (product and design), [technologies/](te
 ## Run it locally
 
 ### 1. Prerequisites
-- **Node.js 26** and npm
-- **PostgreSQL 17**, installed locally. Docker is not required, but if you have it, this one line starts a matching database:
+- **Node.js 24** and npm
+- **PostgreSQL 18**, installed locally. Docker is not required, but if you have it, this one line starts a matching database:
   ```bash
-  docker run --name inventory-db -e POSTGRES_PASSWORD=password -p 5432:5432 -d postgres:17
+  docker run --name inventory-db -e POSTGRES_PASSWORD=password -p 5432:5432 -d postgres:18
   ```
 
 Create the database:

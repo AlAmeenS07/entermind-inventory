@@ -1,6 +1,6 @@
 # Backend Standards (backend/)
 
-Stack: Node.js 26 · Express 5 · TypeScript · Prisma · PostgreSQL 17 · Zod · pino.
+Stack: Node.js 24 · Express 5 · TypeScript · Prisma · PostgreSQL 18 · Zod · pino.
 
 ## Folder structure (layer-based)
 ```

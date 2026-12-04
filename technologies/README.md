@@ -3,8 +3,8 @@
 | Area | Decision | File |
 |------|----------|------|
 | Language | TypeScript (strict) | [language.md](language.md) |
-| Runtime + HTTP framework | Node.js 26 LTS + Express 5 | [runtime.md](runtime.md) |
-| Database | PostgreSQL 17 | [database.md](database.md) |
+| Runtime + HTTP framework | Node.js 24 LTS + Express 5 | [runtime.md](runtime.md) |
+| Database | PostgreSQL 18 | [database.md](database.md) |
 | Frontend | React 19 + Vite | [frontend.md](frontend.md) |
 
 ## Scoring method

@@ -1,6 +1,6 @@
-# Database: PostgreSQL 17
+# Database: PostgreSQL 18
 
-**Decision:** PostgreSQL 17 as the single source of truth for inventory, reservations and idempotency keys.
+**Decision:** PostgreSQL 18 as the single source of truth for inventory, reservations and idempotency keys.
 
 ## Requirements mapped to DB features
 | TASK.md rule | PostgreSQL feature |
@@ -13,7 +13,7 @@
 | Admin adjusts inventory | The same `CHECK` rejects a total below the reserved quantity |
 
 ## Comparison
-| Metric | PostgreSQL 17 | MySQL 8 | MongoDB | Redis (primary) | Source |
+| Metric | PostgreSQL 18 | MySQL 8 | MongoDB | Redis (primary) | Source |
 |---|---|---|---|---|---|
 | Multi-row ACID transactions | Yes | Yes (InnoDB) | Yes (since 4.0) | `MULTI/EXEC`, no rollback | [1][4][6] |
 | Default transaction time limit | None | None (lock wait 50 s) | 60 s | n/a | [4][5] |
