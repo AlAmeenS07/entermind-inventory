@@ -9,7 +9,8 @@ const MIN_BCRYPT_SALT_ROUNDS = 10;
 const MAX_BCRYPT_SALT_ROUNDS = 15;
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'production']),
+  // test: automated tests (npm test), with logging switched off.
+  NODE_ENV: z.enum(['development', 'production', 'test']),
   PORT: z.coerce.number().int().positive().default(DEFAULT_PORT),
   WEB_ORIGIN: z.url(),
   DATABASE_URL: z.url(),

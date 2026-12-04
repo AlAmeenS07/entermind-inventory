@@ -74,7 +74,7 @@
   },
   "overrides": [
     {
-      "includes": ["prisma.config.ts"],
+      "includes": ["prisma.config.ts", "vitest.config.mts"],
       "linter": {
         "rules": {
           "style": {
