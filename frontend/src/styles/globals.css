@@ -1,0 +1,66 @@
+/**
+ * Global styles
+ *
+ * Design tokens from standards/ui.md ("Dispatch label": ink, kraft paper, safety orange),
+ * declared once. Each `--x-*: initial` removes Tailwind's defaults for that group, so only these
+ * tokens exist: classes like `bg-indigo-500` or `rounded-xl` simply generate no CSS.
+ * - Hard offset shadows give flat, printed-sticker depth instead of soft blurred glows.
+ * - hazard-tape: a hard-edged repeating pattern, used as a thin accent band.
+ * - Every interactive element shows a visible keyboard focus outline (ui.md accessibility).
+ */
+
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-ink: #141414;
+  --color-paper: #f3ede2;
+  --color-signal: #ff5b1f;
+  --color-sage: #2f7a4f;
+  --color-danger: #c4161c;
+  --color-surface: #ffffff;
+  --color-ink-muted: color-mix(in srgb, var(--color-ink) 68%, transparent);
+  --color-line: color-mix(in srgb, var(--color-ink) 14%, transparent);
+
+  --text-*: initial;
+  --text-tag: 0.75rem;
+  --text-meta: 0.875rem;
+  --text-body: 1rem;
+  --text-section: 1.25rem;
+  --text-title: 2rem;
+  --text-display: clamp(2.5rem, 6vw, 4.5rem);
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  --font-weight-black: 800;
+
+  --radius-*: initial;
+  --radius-control: 4px;
+
+  --shadow-*: initial;
+  --shadow-hard: 6px 6px 0 0 var(--color-ink);
+  --shadow-hard-sm: 3px 3px 0 0 var(--color-ink);
+  --shadow-dialog: 6px 6px 0 0 var(--color-ink);
+
+  --container-content: 1100px;
+}
+
+@utility hazard-tape {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-ink) 0 10px,
+    var(--color-signal) 10px 20px
+  );
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-normal text-body text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}

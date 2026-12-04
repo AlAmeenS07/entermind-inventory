@@ -1,6 +1,6 @@
-# Runtime: Node.js 26 LTS + Express 5
+# Runtime: Node.js 24 LTS + Express 5
 
-**Decision:** Node.js 26 (LTS) running an Express 5 API, layered as router → controller → service → repository.
+**Decision:** Node.js 24 (LTS) running an Express 5 API, layered as router → controller → service → repository.
 
 ## Requirements
 | TASK.md need | Runtime requirement |
@@ -25,7 +25,7 @@ If a hot product row is locked for ~2 ms per transaction, that row caps at ~500 
 | TechEmpower R23 Fortunes (DB + template) | Express: 78,136 RPS | Express ≈ 23% of Go Fiber | — | [1][2] |
 | Concurrency model | Event loop per process | Goroutines on all cores | Thread pool / virtual threads | [3] |
 | Same language as the frontend | Yes | No | No | — |
-| Support window | v26 EOL 2029-04-30 | ~12 months per release | — | [4] |
+| Support window | v24 EOL 2028-04-30 | ~12 months per release | — | [4] |
 
 ## Framework comparison
 | Metric | Express 5 | Fastify 5 | NestJS | Source |
@@ -48,7 +48,7 @@ If a hot product row is locked for ~2 ms per transaction, that row caps at ~500 
 
 ## Why
 - The bottleneck is row-lock time in PostgreSQL, not runtime CPU.
-- One language across the stack lets frontend and backend share types.
+- One language across the stack: the same tools, patterns and Zod validation on both sides.
 - Express 5 forwards rejected promises to the error middleware, so no async wrapper is needed [8].
 - Express is the most widely used Node framework (~20%), so reviewers can read it quickly [7].
 

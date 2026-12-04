@@ -1,12 +1,12 @@
 # Language: TypeScript (strict)
 
-**Decision:** TypeScript with `"strict": true` for backend, frontend and shared types.
+**Decision:** TypeScript with `"strict": true` for backend and frontend.
 
 ## Requirements
 | TASK.md need | Language requirement |
 |---|---|
 | Validation and error handling | Typed request/response shapes, plus runtime validation |
-| Frontend + backend | One type definition per DTO, shared by both sides |
+| Frontend + backend | Typed DTOs on both sides, in the same language |
 | Maintainability | Breaking changes fail the build, not production |
 
 ## Comparison
@@ -30,7 +30,7 @@
 
 ## Why
 - Types catch 15% of shipped JS bugs at zero runtime cost [1].
-- One shared type per DTO across frontend and backend.
+- One language on both sides; each app defines its own DTO types and validates with Zod.
 - Zod schemas give runtime validation, and their inferred types keep a single source of truth.
 
 ## Sources

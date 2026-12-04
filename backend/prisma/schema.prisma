@@ -1,0 +1,114 @@
+// Every change here goes through a versioned migration (never `prisma db push`).
+// CHECK constraints and the partial index cannot be written in this file: they are added by hand
+// to the migration SQL (see standards/backend.md, "Schema and migrations").
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum ReservationStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum CancelledBy {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // Stored lowercase (CHECK in the migration), so uniqueness is case-insensitive.
+  email         String         @unique
+  passwordHash  String         @map("password_hash")
+  role          Role           @default(CUSTOMER)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  reservations  Reservation[]
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+// One row per login session. Only a SHA-256 hash of the token is stored, so a database leak
+// does not expose usable tokens. Rows are revoked (revoked_at), never deleted, on logout.
+model RefreshToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  // Finds a user's sessions (e.g. to end them all later).
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Product {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String
+  description      String            @default("")
+  // Money as integer minor units (paise): no floating-point rounding.
+  priceMinor       Int               @map("price_minor")
+  totalQuantity    Int               @map("total_quantity")
+  reservedQuantity Int               @default(0) @map("reserved_quantity")
+  isActive         Boolean           @default(true) @map("is_active")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  items            ReservationItem[]
+
+  @@index([isActive, name])
+  @@map("products")
+}
+
+model Reservation {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String            @map("user_id") @db.Uuid
+  status         ReservationStatus @default(PENDING)
+  idempotencyKey String            @map("idempotency_key") @db.Uuid
+  expiresAt      DateTime          @map("expires_at") @db.Timestamptz(3)
+  completedAt    DateTime?         @map("completed_at") @db.Timestamptz(3)
+  cancelledAt    DateTime?         @map("cancelled_at") @db.Timestamptz(3)
+  cancelledBy    CancelledBy?      @map("cancelled_by")
+  expiredAt      DateTime?         @map("expired_at") @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user           User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items          ReservationItem[]
+
+  // A retried "Reserve" request with the same key returns the original reservation.
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("reservations")
+}
+
+model ReservationItem {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reservationId  String      @map("reservation_id") @db.Uuid
+  productId      String      @map("product_id") @db.Uuid
+  quantity       Int
+  // Price copied at reservation time, so later price changes do not alter this reservation.
+  unitPriceMinor Int         @map("unit_price_minor")
+  reservation    Reservation @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([reservationId, productId])
+  @@index([productId])
+  @@map("reservation_items")
+}

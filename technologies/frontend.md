@@ -1,13 +1,13 @@
 # Frontend: React 19 + Vite
 
-**Decision:** React 19 single-page app built with Vite and TypeScript, using types shared with the API.
+**Decision:** React 19 single-page app built with Vite and TypeScript, using TypeScript types that mirror the API's DTOs.
 
 ## Requirements
 | TASK.md need | Frontend requirement |
 |---|---|
 | Customers view products and reserve | Product list with live availability; cart with multiple items |
 | Pending reservations expire after 10 minutes | Countdown timer; status refreshed from the server |
-| Retried requests are safe | Client generates an idempotency key per checkout attempt and reuses it on retry |
+| Retried requests are safe | Client keeps one idempotency key per cart and reuses it on every retry until the cart changes |
 | Customer / admin roles | Route guards per role; admin inventory and reservation views |
 | Validation and error handling | Show API errors (409 out of stock, 403 not owner) clearly |
 
@@ -31,7 +31,7 @@
 
 ## Why
 - The most-used frontend framework (44.7%, SO 2025), so reviewers can read it quickly [1].
-- TypeScript end to end: the same DTO types as the API.
+- TypeScript end to end: one language on both sides; the frontend defines its own types mirroring the API's DTOs.
 - Vite gives a fast dev server and an optimised production build with minimal config [2].
 
 ## State management
@@ -56,6 +56,7 @@ The backend is the source of truth for stock, reservations, status and expiry. T
 | Routing + role guards | React Router |
 | Server state (fetch, cache, refetch, retry) | TanStack Query |
 | Client state (cart, session) | Zustand |
+| HTTP client | axios (interceptors unwrap `{ data }` and handle 401 in one place) |
 | Form validation | Zod (same schemas as the API) |
 
 ## Trade-offs
