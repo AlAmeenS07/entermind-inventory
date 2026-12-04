@@ -1,8 +1,15 @@
+/**
+ * Form errors util
+ *
+ * Shows a server error where it belongs: under the matching form field when the 400
+ * VALIDATION_FAILED details name one, otherwise as one message for the whole form
+ * (read it from errors.root.server).
+ */
+
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 
 import type { ApiError } from './api-client';
 
-// One entry of a backend 400 VALIDATION_FAILED `details` list.
 type ValidationIssue = { path: string; message: string };
 
 function isValidationIssueList(details: unknown): details is ValidationIssue[] {
@@ -20,8 +27,6 @@ function isValidationIssueList(details: unknown): details is ValidationIssue[] {
   );
 }
 
-// Shows server errors where they belong: under the matching field when the server names one,
-// otherwise as one message for the whole form (read it from errors.root.server).
 export function applyApiErrorToForm<T extends FieldValues>(
   error: ApiError,
   setError: UseFormSetError<T>,

@@ -1,3 +1,9 @@
+/**
+ * Profile page
+ *
+ * The signed-in user's account details, read from the session (no extra request).
+ */
+
 import { PageHeader } from '@/components/layout/page-header.component';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { Role } from '@/features/auth/auth.types';
@@ -11,7 +17,6 @@ const ROLE_LABEL: Record<Role, string> = {
 const ROW = 'flex flex-col gap-1 px-5 py-4 sm:flex-row sm:justify-between sm:gap-6';
 const TERM = 'text-tag text-ink-muted font-mono font-semibold tracking-widest uppercase';
 
-// The signed-in user's account details (from the session, no extra request).
 export function ProfilePage(): React.JSX.Element | null {
   const user = useAuthStore((state) => state.user);
 

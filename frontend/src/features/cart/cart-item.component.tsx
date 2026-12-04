@@ -1,3 +1,10 @@
+/**
+ * Cart item
+ *
+ * One cart line. On phones: name and line total on top, stepper and Remove below.
+ * problem shows why the last reserve failed because of this line (for example "Only 2 left…").
+ */
+
 import { Button } from '@/components/ui/button.component';
 import { QuantityStepper } from '@/components/ui/quantity-stepper.component';
 import { formatPaise } from '@/lib/money.util';
@@ -8,11 +15,9 @@ type CartItemProps = {
   item: CartItemData;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
-  // Why the last reserve failed because of this line, e.g. "Only 2 left…".
   problem?: string;
 };
 
-// One cart line. On phones: name and line total on top, stepper and Remove below.
 export function CartItem({
   item,
   onQuantityChange,

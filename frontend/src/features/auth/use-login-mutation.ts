@@ -1,3 +1,10 @@
+/**
+ * useLoginMutation
+ *
+ * Each role has its own login endpoint; the server refuses the other role as invalid
+ * credentials. On success the session is stored.
+ */
+
 import { type UseMutationResult, useMutation } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -7,7 +14,6 @@ import type { LoginFormValues } from './auth.schema';
 import { useAuthStore } from './auth.store';
 import { type AuthResponse, Role } from './auth.types';
 
-// Each role has its own login endpoint; the server refuses the other role as invalid credentials.
 const LOGIN_BY_ROLE: Record<Role, (values: LoginFormValues) => Promise<AuthResponse>> = {
   [Role.CUSTOMER]: authApi.login,
   [Role.ADMIN]: authApi.adminLogin,

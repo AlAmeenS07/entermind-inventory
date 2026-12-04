@@ -1,3 +1,9 @@
+/**
+ * Admin product toolbar
+ *
+ * The search box and the All / Active / Inactive filter above the admin product table.
+ */
+
 import { SearchField } from '@/components/ui/search-field.component';
 import { SegmentedControl } from '@/components/ui/segmented-control.component';
 

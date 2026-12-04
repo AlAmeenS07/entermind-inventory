@@ -1,3 +1,9 @@
+/**
+ * Text area field
+ *
+ * The multi-line version of TextField: the same label, border and error message.
+ */
+
 import { type ComponentProps, useId } from 'react';
 
 import { FIELD_CONTROL_CLASSES, FIELD_ERROR_CLASSES, FIELD_LABEL_CLASSES } from './field.styles';
@@ -7,7 +13,6 @@ type TextAreaFieldProps = ComponentProps<'textarea'> & {
   error?: string;
 };
 
-// Multi-line version of TextField: same label, border and error message.
 export function TextAreaField({
   label,
   error,

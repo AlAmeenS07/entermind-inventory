@@ -1,3 +1,10 @@
+/**
+ * Admin product dialogs
+ *
+ * Renders whichever dialog is open: add, edit, adjust stock or deactivate. Each opens fresh, so a
+ * form never shows the last product's values.
+ */
+
 import { ConfirmDialog } from '@/components/ui/confirm-dialog.component';
 
 import { AdjustStockDialog } from './adjust-stock-dialog.component';
@@ -6,7 +13,6 @@ import { CreateProductDialog } from './create-product-dialog.component';
 import { EditProductDialog } from './edit-product-dialog.component';
 import { useProductStatusMutation } from './use-product-status-mutation';
 
-// Which dialog is open, if any. Each opens fresh, so a form never shows the last product's values.
 export type ProductDialogState =
   | { type: 'create' }
   | { type: 'edit'; product: AdminProduct }

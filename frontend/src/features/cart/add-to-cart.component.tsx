@@ -1,3 +1,10 @@
+/**
+ * Add to cart
+ *
+ * "Add to cart" until the product is in the cart, then a quantity stepper (0 removes it).
+ * Going up uses add(), which also refreshes the saved name, price and available count.
+ */
+
 import { Button } from '@/components/ui/button.component';
 import { QuantityStepper } from '@/components/ui/quantity-stepper.component';
 import type { Product } from '@/features/products/product.types';
@@ -8,7 +15,6 @@ type AddToCartProps = {
   product: Product;
 };
 
-// "Add to cart" until the product is in the cart, then a quantity stepper (0 removes it).
 export function AddToCart({ product }: AddToCartProps): React.JSX.Element {
   const cart = useCart();
   const inCart = cart.items.find((item) => item.productId === product.id)?.quantity ?? 0;
@@ -22,7 +28,6 @@ export function AddToCart({ product }: AddToCartProps): React.JSX.Element {
   }
 
   const isAtLimit = inCart >= product.availableQuantity;
-  // Going up uses add(), which also refreshes the saved name, price and available count.
   const changeQuantity = (quantity: number): void => {
     if (quantity > inCart) {
       cart.add(product);

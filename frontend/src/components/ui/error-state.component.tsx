@@ -1,3 +1,9 @@
+/**
+ * Error state
+ *
+ * ui.md: a danger-coloured message and a "Try again" button.
+ */
+
 import { Button } from './button.component';
 
 type ErrorStateProps = {
@@ -6,7 +12,6 @@ type ErrorStateProps = {
   isRetrying: boolean;
 };
 
-// ui.md: danger-coloured message + "Try again".
 export function ErrorState({ message, onRetry, isRetrying }: ErrorStateProps): React.JSX.Element {
   return (
     <div

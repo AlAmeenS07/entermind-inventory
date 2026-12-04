@@ -1,13 +1,18 @@
+/**
+ * Admin navigation
+ *
+ * The admin sections (Products, Reservations). onNavigate lets the mobile menu close after a
+ * link is chosen.
+ */
+
 import { NavLink } from 'react-router';
 
 import { ROUTES } from '@/constants/routes.constants';
 
 type AdminNavProps = {
-  // Lets the mobile menu close after a link is chosen.
   onNavigate: () => void;
 };
 
-// Admin sections.
 const ADMIN_NAV_ITEMS = [
   { label: 'Products', to: ROUTES.ADMIN_PRODUCTS },
   { label: 'Reservations', to: ROUTES.ADMIN_RESERVATIONS },

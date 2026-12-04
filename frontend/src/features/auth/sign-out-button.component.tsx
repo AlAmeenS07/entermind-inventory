@@ -1,3 +1,9 @@
+/**
+ * Sign-out button
+ *
+ * "Sign out" that asks for confirmation first. Used by the admin sidebar.
+ */
+
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button.component';
@@ -8,7 +14,6 @@ type SignOutButtonProps = {
   className?: string;
 };
 
-// "Sign out" that asks for confirmation first. Used by the admin sidebar.
 export function SignOutButton({ className = '' }: SignOutButtonProps): React.JSX.Element {
   const [confirmOpen, setConfirmOpen] = useState(false);
 

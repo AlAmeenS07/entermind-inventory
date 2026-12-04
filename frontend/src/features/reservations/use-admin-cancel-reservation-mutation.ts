@@ -1,3 +1,11 @@
+/**
+ * useAdminCancelReservationMutation
+ *
+ * Cancels any customer's reservation. On success or refusal (for example it just expired), the
+ * table refetches to show the real state. A cancel also changes the reserved stock shown on the
+ * admin products screen, so that refetches too.
+ */
+
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { adminProductKeys } from '@/features/products/admin-product.keys';
@@ -14,8 +22,6 @@ export function useAdminCancelReservationMutation(): UseMutationResult<
 > {
   const queryClient = useQueryClient();
 
-  // Success or refusal (e.g. it just expired), the table refetches to show the real state.
-  // A cancel also changes the reserved stock shown on the admin products screen.
   return useMutation({
     mutationFn: (id) => adminReservationApi.cancel(id),
     onSettled: () => {

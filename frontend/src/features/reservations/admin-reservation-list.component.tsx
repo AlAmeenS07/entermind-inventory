@@ -1,3 +1,10 @@
+/**
+ * Admin reservation list
+ *
+ * Picks one of the four states every data view has: loading, error, empty or data.
+ * hasFilters changes the empty message when a search or status filter is applied.
+ */
+
 import type { UseQueryResult } from '@tanstack/react-query';
 
 import { EmptyState } from '@/components/ui/empty-state.component';
@@ -13,14 +20,12 @@ import { AdminReservationTable } from './admin-reservation-table.component';
 
 type AdminReservationListProps = {
   query: UseQueryResult<AdminReservationListData, ApiError>;
-  // True when a search or status filter is applied (changes the empty message).
   hasFilters: boolean;
   loadingRows: number;
   onCancel: (reservation: AdminReservation) => void;
   cancellingId: string | null;
 };
 
-// Picks one of the four states every data view has: loading, error, empty or data.
 export function AdminReservationList({
   query,
   hasFilters,

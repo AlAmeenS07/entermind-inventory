@@ -1,3 +1,9 @@
+/**
+ * Sign-out dialog
+ *
+ * The "Sign out?" confirmation. Kept apart from any button, so a menu can open it and then close.
+ */
+
 import { ConfirmDialog } from '@/components/ui/confirm-dialog.component';
 
 import { useLogoutMutation } from './use-logout-mutation';
@@ -7,7 +13,6 @@ type SignOutDialogProps = {
   onClose: () => void;
 };
 
-// "Sign out?" confirmation. Kept apart from any button, so a menu can open it and then close.
 export function SignOutDialog({ open, onClose }: SignOutDialogProps): React.JSX.Element {
   const logout = useLogoutMutation();
 

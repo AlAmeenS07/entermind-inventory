@@ -1,3 +1,9 @@
+/**
+ * Notice
+ *
+ * The inline result of the last action ("Keyboard was added."), announced to screen readers.
+ */
+
 export type NoticeTone = 'success' | 'error';
 
 export type NoticeMessage = {
@@ -14,7 +20,6 @@ const TONE_CLASSES: Record<NoticeTone, string> = {
   error: 'border-danger text-danger',
 };
 
-// Inline result of the last action ("Keyboard was added."), announced to screen readers.
 export function Notice({ notice }: NoticeProps): React.JSX.Element {
   return (
     <div aria-live="polite">

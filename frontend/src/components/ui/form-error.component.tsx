@@ -1,8 +1,13 @@
+/**
+ * Form error
+ *
+ * One message for the whole form (for example wrong credentials), announced to screen readers.
+ */
+
 type FormErrorProps = {
   message?: string;
 };
 
-// One message for the whole form (e.g. wrong credentials), announced to screen readers.
 export function FormError({ message }: FormErrorProps): React.JSX.Element | null {
   if (!message) {
     return null;

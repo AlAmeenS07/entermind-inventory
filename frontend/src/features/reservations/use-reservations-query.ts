@@ -1,3 +1,9 @@
+/**
+ * useReservationsQuery
+ *
+ * One page of "My reservations". Keeps the current page on screen while the next one loads.
+ */
+
 import { keepPreviousData, type UseQueryResult, useQuery } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -12,7 +18,6 @@ export function useReservationsQuery(
   return useQuery({
     queryKey: reservationKeys.list(filters),
     queryFn: () => reservationApi.list(filters),
-    // Keeps the current page on screen while the next one loads.
     placeholderData: keepPreviousData,
   });
 }

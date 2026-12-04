@@ -1,3 +1,10 @@
+/**
+ * Reservation detail page
+ *
+ * One reservation: its items, and the countdown with Confirm / Cancel while it is pending.
+ * The back link sits above the content, so it is the first way back on every screen size.
+ */
+
 import { useParams } from 'react-router';
 
 import { PageHeader } from '@/components/layout/page-header.component';
@@ -14,7 +21,6 @@ import { useReservationQuery } from './use-reservation-query';
 
 const SHORT_ID_LENGTH = 8;
 
-// One reservation: its items, and the countdown with Confirm / Cancel while it is pending.
 export function ReservationDetailPage(): React.JSX.Element {
   const { id = '' } = useParams();
   const query = useReservationQuery(id);
@@ -23,7 +29,6 @@ export function ReservationDetailPage(): React.JSX.Element {
 
   return (
     <section className="flex flex-col gap-6">
-      {/* Above the content, so it is the first way back on every screen size. */}
       <div>{backLink}</div>
       <PageHeader tag={`Reservation · ${id.slice(0, SHORT_ID_LENGTH)}`} title="Your reservation" />
       {query.isPending ? (

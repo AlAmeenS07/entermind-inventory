@@ -1,12 +1,17 @@
-import type { Pagination } from './product.types';
+/**
+ * Admin product types
+ *
+ * Mirror the backend DTOs (backend/src/dtos/product.dto.ts): update both together.
+ * Prices are integer paise (₹4,499.00 is 449900). The list filters live in the URL
+ * (?search=&status=&page=).
+ */
 
-// Mirror the backend DTOs (backend/src/dtos/product.dto.ts): update both together.
+import type { Pagination } from './product.types';
 
 export type AdminProduct = {
   id: string;
   name: string;
   description: string;
-  // Integer paise: ₹4,499.00 is 449900.
   priceMinor: number;
   totalQuantity: number;
   reservedQuantity: number;
@@ -29,7 +34,6 @@ export const ProductStatusFilter = {
 
 export type ProductStatusFilter = (typeof ProductStatusFilter)[keyof typeof ProductStatusFilter];
 
-// The list filters, kept in the URL (?search=&status=&page=).
 export type AdminProductFilters = {
   search: string;
   status: ProductStatusFilter;

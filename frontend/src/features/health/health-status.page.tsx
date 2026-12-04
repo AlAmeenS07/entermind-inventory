@@ -1,3 +1,10 @@
+/**
+ * Health status page
+ *
+ * Shows whether the API is reachable. aria-live makes screen readers announce the status when
+ * it changes.
+ */
+
 import { useHealthQuery } from './use-health-query';
 
 export function HealthStatusPage(): React.JSX.Element {
@@ -7,7 +14,6 @@ export function HealthStatusPage(): React.JSX.Element {
     <main className="max-w-content mx-auto p-4">
       <h1 className="text-title font-semibold">Inventory Reservation</h1>
 
-      {/* aria-live: screen readers announce the status when it changes. */}
       <section aria-live="polite" className="mt-4">
         {isPending && <p className="text-ink-muted">Checking the API…</p>}
 

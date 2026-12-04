@@ -1,3 +1,13 @@
+/**
+ * useProductFilters
+ *
+ * The catalogue filters live in the URL (?search=&page=), so a refresh or the back button keep
+ * the same view.
+ * - An invalid page falls back to 1.
+ * - Empty or default values are removed, to keep the URL short.
+ * - A new search starts again from page 1.
+ */
+
 import { useSearchParams } from 'react-router';
 
 import type { ProductFilters } from './product.types';
@@ -8,8 +18,6 @@ type ProductFiltersControls = {
   setPage: (page: number) => void;
 };
 
-// Catalogue filters live in the URL (?search=&page=), so a refresh or the back button keep the
-// same view. An invalid page falls back to 1.
 export function useProductFilters(): ProductFiltersControls {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -19,7 +27,6 @@ export function useProductFilters(): ProductFiltersControls {
     page: Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1,
   };
 
-  // Writes the given values; empty or default ones are removed to keep the URL short.
   const update = (changes: Partial<ProductFilters>): void => {
     const next = { ...filters, ...changes };
     const params = new URLSearchParams();
@@ -30,7 +37,6 @@ export function useProductFilters(): ProductFiltersControls {
 
   return {
     filters,
-    // A new search starts again from page 1.
     setSearch: (search) => update({ search, page: 1 }),
     setPage: (page) => update({ page }),
   };

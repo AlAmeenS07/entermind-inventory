@@ -1,3 +1,10 @@
+/**
+ * Cart page
+ *
+ * The signed-in customer's cart, saved in this browser (localStorage). A changed cart is a new
+ * checkout, so the last failure message is cleared.
+ */
+
 import { useState } from 'react';
 
 import { PageHeader } from '@/components/layout/page-header.component';
@@ -11,7 +18,6 @@ import { CartSummary } from './cart-summary.component';
 import { useCart } from './use-cart';
 import { useReserveCart } from './use-reserve-cart';
 
-// The signed-in customer's cart, saved in this browser (localStorage).
 export function CartPage(): React.JSX.Element {
   const cart = useCart();
   const checkout = useReserveCart();
@@ -23,7 +29,6 @@ export function CartPage(): React.JSX.Element {
     setConfirmClear(false);
   };
 
-  // A changed cart is a new checkout: the last failure no longer applies.
   const changeQuantity = (productId: string, quantity: number): void => {
     checkout.reset();
     cart.setQuantity(productId, quantity);

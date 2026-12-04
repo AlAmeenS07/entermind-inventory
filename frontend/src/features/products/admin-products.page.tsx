@@ -1,3 +1,11 @@
+/**
+ * Admin products page
+ *
+ * Coordinates the admin product screen: filters (URL), data (query), dialogs and the last result.
+ * - If the current page becomes empty (for example its last product was deactivated), it steps back.
+ * - Turning a product off hides it from customers, so it asks first; turning it on does not.
+ */
+
 import { useEffect, useState } from 'react';
 
 import { PageHeader } from '@/components/layout/page-header.component';
@@ -14,7 +22,6 @@ import { useAdminProductFilters } from './use-admin-product-filters';
 import { useAdminProductsQuery } from './use-admin-products-query';
 import { useProductStatusMutation } from './use-product-status-mutation';
 
-// Coordinates the admin product screen: filters (URL), data (query), dialogs and the last result.
 export function AdminProductsPage(): React.JSX.Element {
   const { filters, setSearch, setStatus, setPage } = useAdminProductFilters();
   const productsQuery = useAdminProductsQuery(filters);
@@ -22,7 +29,6 @@ export function AdminProductsPage(): React.JSX.Element {
   const [dialog, setDialog] = useState<ProductDialogState>(null);
   const [notice, setNotice] = useState<NoticeMessage | null>(null);
 
-  // If the current page became empty (e.g. its last product was deactivated), step back.
   const totalPages = productsQuery.data?.pagination.totalPages ?? 0;
   useEffect(() => {
     if (productsQuery.data && filters.page > Math.max(totalPages, 1)) {
@@ -40,7 +46,6 @@ export function AdminProductsPage(): React.JSX.Element {
     setNotice({ tone, text });
   };
 
-  // Turning a product off hides it from customers, so it asks first; turning it on does not.
   const toggleActive = (product: AdminProduct, isActive: boolean): void => {
     if (!isActive) {
       openDialog({ type: 'deactivate', product });

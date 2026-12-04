@@ -1,15 +1,22 @@
+/**
+ * Dialog
+ *
+ * Built on the native <dialog>: showModal() traps focus, blocks the page behind it and closes on Esc.
+ * - A click on the dimmed backdrop (which lands on the <dialog> itself) closes it; keyboard users
+ *   use Esc instead, so the backdrop click is only a mouse extra.
+ * - While busy (an action runs), Esc and backdrop clicks are ignored, so it cannot be cut short.
+ */
+
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef } from 'react';
 
 type DialogProps = {
   open: boolean;
   title: string;
   onClose: () => void;
-  // True while an action runs: Esc and backdrop clicks are ignored so it cannot be cut short.
   busy?: boolean;
   children: ReactNode;
 };
 
-// Built on the native <dialog>: showModal() traps focus, blocks the page behind it and closes on Esc.
 export function Dialog({
   open,
   title,
@@ -29,14 +36,12 @@ export function Dialog({
     }
   }, [open]);
 
-  // A click on the dimmed backdrop lands on the <dialog> itself, not on its content.
   const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>): void => {
     if (event.target === event.currentTarget && !busy) {
       onClose();
     }
   };
 
-  // Esc fires "cancel" first; blocking it while busy keeps the dialog open.
   const handleCancel = (event: React.SyntheticEvent<HTMLDialogElement>): void => {
     event.preventDefault();
     if (!busy) {
@@ -45,7 +50,6 @@ export function Dialog({
   };
 
   return (
-    // Keyboard users close it with Esc (handled by onCancel); the backdrop click is a mouse extra.
     // biome-ignore lint/a11y/useKeyWithClickEvents: Esc is handled natively by <dialog>.
     <dialog
       ref={dialogRef}

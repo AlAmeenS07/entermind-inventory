@@ -1,3 +1,10 @@
+/**
+ * Admin product list
+ *
+ * Picks one of the four states every data view has: loading, error, empty or data.
+ * hasFilters changes the empty message when a search or status filter is applied.
+ */
+
 import type { UseQueryResult } from '@tanstack/react-query';
 
 import { Button } from '@/components/ui/button.component';
@@ -11,7 +18,6 @@ import { AdminProductTable } from './admin-product-table.component';
 
 type AdminProductListProps = {
   query: UseQueryResult<AdminProductListData, ApiError>;
-  // True when a search or status filter is applied (changes the empty message).
   hasFilters: boolean;
   loadingRows: number;
   onAdd: () => void;
@@ -21,7 +27,6 @@ type AdminProductListProps = {
   pendingStatusId: string | null;
 };
 
-// Picks one of the four states every data view has: loading, error, empty or data.
 export function AdminProductList({
   query,
   hasFilters,

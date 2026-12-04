@@ -1,3 +1,10 @@
+/**
+ * Text field
+ *
+ * Label, input and error in one piece, linked for screen readers (ui.md accessibility).
+ * The label reads like a field name printed on a shipping tag.
+ */
+
 import { type ComponentProps, useId } from 'react';
 
 import { FIELD_CONTROL_CLASSES, FIELD_ERROR_CLASSES, FIELD_LABEL_CLASSES } from './field.styles';
@@ -7,8 +14,6 @@ type TextFieldProps = ComponentProps<'input'> & {
   error?: string;
 };
 
-// Label + input + error in one piece, linked for screen readers (ui.md accessibility).
-// The label reads like a field name printed on a shipping tag.
 export function TextField({ label, error, id, ...inputProps }: TextFieldProps): React.JSX.Element {
   const generatedId = useId();
   const inputId = id ?? generatedId;

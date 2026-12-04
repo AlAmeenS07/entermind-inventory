@@ -1,3 +1,11 @@
+/**
+ * Admin product API
+ *
+ * Calls to the admin product endpoints. Every write answers { product }: the product as it is
+ * after the change. Stock is sent as a change (+10 / -3), never a new total: the server applies
+ * it to the current stock.
+ */
+
 import { API_PATHS } from '@/constants/api.constants';
 import { ADMIN_PRODUCTS_PAGE_SIZE } from '@/constants/product.constants';
 import { apiGet, apiPatch, apiPost } from '@/lib/api-client';
@@ -10,7 +18,6 @@ import type {
   UpdateProductInput,
 } from './admin-product.types';
 
-// Every write answers { product }: the product as it is after the change.
 type ProductBody = { product: AdminProduct };
 
 const productPath = (id: string): string => `${API_PATHS.ADMIN_PRODUCTS}/${id}`;
@@ -41,7 +48,6 @@ export const adminProductApi = {
     return body.product;
   },
 
-  // Sends a change (+10 / -3), never a new total: the server applies it to the current stock.
   async adjustStock(id: string, delta: number): Promise<AdminProduct> {
     const body = await apiPatch<ProductBody>(`${productPath(id)}/stock`, { delta });
     return body.product;

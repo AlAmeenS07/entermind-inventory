@@ -1,3 +1,9 @@
+/**
+ * Product details fields
+ *
+ * Name, description and price: shared by the add and edit dialogs (read from the parent form).
+ */
+
 import { useFormContext } from 'react-hook-form';
 
 import { TextAreaField } from '@/components/ui/text-area-field.component';
@@ -5,7 +11,6 @@ import { TextField } from '@/components/ui/text-field.component';
 
 import type { ProductDetailsFormValues } from './admin-product.schema';
 
-// Name, description and price: shared by the add and edit dialogs (read from the parent form).
 export function ProductDetailsFields(): React.JSX.Element {
   const {
     register,

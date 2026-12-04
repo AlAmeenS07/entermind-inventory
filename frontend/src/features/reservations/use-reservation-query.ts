@@ -1,3 +1,9 @@
+/**
+ * useReservationQuery
+ *
+ * One reservation. "Not found" is not retried, because it will not change on a retry.
+ */
+
 import { type UseQueryResult, useQuery } from '@tanstack/react-query';
 
 import { HTTP_NOT_FOUND } from '@/constants/api.constants';
@@ -12,7 +18,6 @@ export function useReservationQuery(id: string): UseQueryResult<Reservation, Api
   return useQuery({
     queryKey: reservationKeys.detail(id),
     queryFn: () => reservationApi.get(id),
-    // "Not found" will not change on a retry.
     retry: (failureCount, error) =>
       error.status !== HTTP_NOT_FOUND && failureCount < QUERY_RETRY_COUNT,
   });

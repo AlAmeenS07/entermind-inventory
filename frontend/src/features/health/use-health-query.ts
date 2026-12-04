@@ -1,3 +1,9 @@
+/**
+ * useHealthQuery
+ *
+ * Fetches the API health status, with its query keys.
+ */
+
 import { type UseQueryResult, useQuery } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';

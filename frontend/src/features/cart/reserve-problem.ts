@@ -1,11 +1,17 @@
+/**
+ * Reserve problem
+ *
+ * Finds the cart line a failed reserve was about: which product, what to tell the customer, and
+ * the server's current stock when it sent one. Returns null when the error is not about one
+ * product (network error, server error…).
+ */
+
 import { ReservationErrorCode } from '@/constants/reservation.constants';
 import type { ApiError } from '@/lib/api-client';
 
-// A failed reserve caused by one cart line: which product, and what to tell the customer.
 export type LineProblem = {
   productId: string;
   message: string;
-  // The server's current stock, when it sent one.
   availableQuantity?: number;
 };
 
@@ -18,7 +24,6 @@ function hasProductId(details: unknown): details is { productId: string } {
   );
 }
 
-// null when the error is not about one product (network error, server error…).
 export function lineProblemOf(error: ApiError | null): LineProblem | null {
   if (!error || !hasProductId(error.details)) {
     return null;

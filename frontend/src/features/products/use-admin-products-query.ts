@@ -1,3 +1,10 @@
+/**
+ * useAdminProductsQuery
+ *
+ * One page of the admin product list. Keeps showing the current page while the next one loads, so the list does not
+ * flash empty.
+ */
+
 import { keepPreviousData, type UseQueryResult, useQuery } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -12,7 +19,6 @@ export function useAdminProductsQuery(
   return useQuery({
     queryKey: adminProductKeys.list(filters),
     queryFn: () => adminProductApi.list(filters),
-    // Keeps showing the current page while the next one loads, so the table does not flash empty.
     placeholderData: keepPreviousData,
   });
 }

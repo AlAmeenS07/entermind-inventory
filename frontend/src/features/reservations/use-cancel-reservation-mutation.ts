@@ -1,3 +1,10 @@
+/**
+ * useCancelReservationMutation
+ *
+ * Cancels the customer's reservation. If refused (for example it just expired), the reservation
+ * is reloaded so the page shows the real state.
+ */
+
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -12,7 +19,6 @@ export function useCancelReservationMutation(): UseMutationResult<Reservation, A
   return useMutation({
     mutationFn: (id) => reservationApi.cancel(id),
     onSuccess: (reservation) => applyReservationChange(queryClient, reservation),
-    // Refused (e.g. it just expired): reload it so the page shows the real state.
     onError: (_error, id) =>
       queryClient.invalidateQueries({ queryKey: reservationKeys.detail(id) }),
   });

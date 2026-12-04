@@ -1,3 +1,9 @@
+/**
+ * Admin login page
+ *
+ * The admin sign-in page (ink tone), using the shared login form with the ADMIN role.
+ */
+
 import { AuthLayout } from '@/components/layout/auth-layout.component';
 import { TextLink } from '@/components/ui/text-link.component';
 import { ROUTES } from '@/constants/routes.constants';

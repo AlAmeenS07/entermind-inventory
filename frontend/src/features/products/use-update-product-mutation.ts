@@ -1,3 +1,9 @@
+/**
+ * useUpdateProductMutation
+ *
+ * Saves a product's catalogue details. Every list page may show this product, so all of them refetch on success.
+ */
+
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -17,7 +23,6 @@ export function useUpdateProductMutation(): UseMutationResult<
 
   return useMutation({
     mutationFn: ({ id, input }) => adminProductApi.update(id, input),
-    // Every list page may show this product, so all of them refetch.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: adminProductKeys.all }),
   });
 }

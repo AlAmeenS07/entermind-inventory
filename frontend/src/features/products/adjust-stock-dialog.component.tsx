@@ -1,3 +1,10 @@
+/**
+ * Adjust stock dialog
+ *
+ * "10 arrived" / "2 damaged": sends a change, not a new total, and shows the resulting stock
+ * before saving.
+ */
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 
@@ -31,7 +38,6 @@ const DIRECTION_OPTIONS = [
   { value: StockDirection.REMOVE, label: 'Remove' },
 ] as const;
 
-// "10 arrived" / "2 damaged": sends a change, and shows the resulting stock before saving.
 export function AdjustStockDialog({
   product,
   onClose,

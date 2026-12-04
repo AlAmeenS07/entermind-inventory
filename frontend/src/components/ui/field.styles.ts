@@ -1,4 +1,9 @@
-// Shared look of form fields, so TextField and TextAreaField stay identical.
+/**
+ * Field styles
+ *
+ * The shared look of form fields, so TextField and TextAreaField stay identical.
+ */
+
 export const FIELD_LABEL_CLASSES = 'text-tag font-mono font-semibold tracking-widest uppercase';
 
 export const FIELD_CONTROL_CLASSES =

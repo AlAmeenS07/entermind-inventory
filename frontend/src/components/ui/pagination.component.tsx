@@ -1,3 +1,9 @@
+/**
+ * Pagination
+ *
+ * Previous / next with "Page 2 of 5". Hidden when everything fits on one page.
+ */
+
 import { Button } from './button.component';
 
 type PaginationProps = {
@@ -6,7 +12,6 @@ type PaginationProps = {
   onPageChange: (page: number) => void;
 };
 
-// Previous / next with "Page 2 of 5". Hidden when everything fits on one page.
 export function Pagination({
   page,
   totalPages,

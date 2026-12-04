@@ -1,3 +1,13 @@
+/**
+ * useAdminProductFilters
+ *
+ * The admin filters live in the URL (?search=&status=&page=), so a refresh, the back button or a
+ * shared link keep the same view.
+ * - Invalid values in the URL fall back to the defaults.
+ * - Empty or default values are removed, to keep the URL short.
+ * - A new search or status starts again from page 1.
+ */
+
 import { useSearchParams } from 'react-router';
 
 import { type AdminProductFilters, ProductStatusFilter } from './admin-product.types';
@@ -15,8 +25,6 @@ type AdminProductFiltersControls = {
   setPage: (page: number) => void;
 };
 
-// Filters live in the URL (?search=&status=&page=), so a refresh, the back button or a shared
-// link keep the same view. Invalid values in the URL fall back to the defaults.
 export function useAdminProductFilters(): AdminProductFiltersControls {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -28,7 +36,6 @@ export function useAdminProductFilters(): AdminProductFiltersControls {
     page: Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1,
   };
 
-  // Writes the given values; empty or default ones are removed to keep the URL short.
   const update = (changes: Partial<AdminProductFilters>): void => {
     const next = { ...filters, ...changes };
     const params = new URLSearchParams();
@@ -40,7 +47,6 @@ export function useAdminProductFilters(): AdminProductFiltersControls {
 
   return {
     filters,
-    // A new search or status starts again from page 1.
     setSearch: (search) => update({ search, page: 1 }),
     setStatus: (status) => update({ status, page: 1 }),
     setPage: (page) => update({ page }),

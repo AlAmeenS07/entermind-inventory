@@ -1,3 +1,9 @@
+/**
+ * Reservation row
+ *
+ * One reservation in "My reservations"; the whole row opens its page.
+ */
+
 import { Link } from 'react-router';
 
 import { reservationPath } from '@/constants/routes.constants';
@@ -15,7 +21,6 @@ type ReservationRowProps = {
 
 const SHORT_ID_LENGTH = 8;
 
-// One reservation in the list; the whole row opens its page.
 export function ReservationRow({ reservation }: ReservationRowProps): React.JSX.Element {
   const { status, msLeft } = useReservationCountdown(reservation);
   const itemSummary = reservation.items

@@ -1,3 +1,11 @@
+/**
+ * Account menu
+ *
+ * The customer's account button in the header: opens Profile, Cart, Reservations and Sign out.
+ * It closes on a link click, a click outside, or Escape. Phones show only the initial, so the
+ * header fits on one line.
+ */
+
 import { useEffect, useId, useRef, useState } from 'react';
 import { NavLink } from 'react-router';
 
@@ -16,8 +24,6 @@ const ITEM_CLASSES =
   'flex w-full items-center justify-between gap-4 px-4 py-3 text-left font-semibold ' +
   'transition-colors duration-150 motion-reduce:transition-none';
 
-// The customer's account button in the header: opens Profile, Cart, Reservations and Sign out.
-// Closes on a link click, a click outside, or Escape.
 export function AccountMenu(): React.JSX.Element {
   const email = useAuthStore((state) => state.user?.email) ?? '';
   const { totalQuantity } = useCart();
@@ -66,7 +72,6 @@ export function AccountMenu(): React.JSX.Element {
         <span aria-hidden="true" className="bg-signal text-ink text-tag px-1.5 py-0.5 font-mono">
           {email.charAt(0).toUpperCase()}
         </span>
-        {/* Phones show only the initial, so the header fits on one line. */}
         <span className="hidden sm:inline">Account</span>
         <span aria-hidden="true">▾</span>
       </button>

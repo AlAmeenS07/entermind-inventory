@@ -1,3 +1,9 @@
+/**
+ * useRegisterMutation
+ *
+ * Registering also logs the customer in (the API returns a session).
+ */
+
 import { type UseMutationResult, useMutation } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -7,7 +13,6 @@ import type { RegisterFormValues } from './auth.schema';
 import { useAuthStore } from './auth.store';
 import type { AuthResponse } from './auth.types';
 
-// Registering also logs the customer in (the API returns a session).
 export function useRegisterMutation(): UseMutationResult<
   AuthResponse,
   ApiError,

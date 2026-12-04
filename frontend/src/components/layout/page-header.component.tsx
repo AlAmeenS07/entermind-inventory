@@ -1,10 +1,15 @@
+/**
+ * Page header
+ *
+ * The title block every signed-in page starts with, with a small mono tag above it
+ * (for example "Catalogue").
+ */
+
 type PageHeaderProps = {
-  // Small mono line above the title, e.g. "Catalogue".
   tag: string;
   title: string;
 };
 
-// The title block every signed-in page starts with.
 export function PageHeader({ tag, title }: PageHeaderProps): React.JSX.Element {
   return (
     <div className="flex flex-col gap-2">

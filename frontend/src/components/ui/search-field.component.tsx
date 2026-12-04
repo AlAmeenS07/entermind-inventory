@@ -1,3 +1,11 @@
+/**
+ * Search field
+ *
+ * A search box that updates on every key press but reports the trimmed search only after a short
+ * pause, so a list sends one request instead of one per letter. value is the search applied now
+ * (for example from the URL).
+ */
+
 import { useEffect, useState } from 'react';
 
 import { SEARCH_DEBOUNCE_MS } from '@/constants/query.constants';
@@ -8,14 +16,10 @@ import { TextField } from './text-field.component';
 type SearchFieldProps = {
   label: string;
   placeholder: string;
-  // The search that is applied now (e.g. from the URL).
   value: string;
-  // Called with the trimmed text once the user pauses typing.
   onSearch: (search: string) => void;
 };
 
-// A search box that updates on every key press but reports the search only after a short pause,
-// so a list sends one request instead of one per letter.
 export function SearchField({
   label,
   placeholder,

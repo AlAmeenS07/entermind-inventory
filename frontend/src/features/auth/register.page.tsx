@@ -1,3 +1,9 @@
+/**
+ * Register page
+ *
+ * The customer sign-up page.
+ */
+
 import { AuthLayout } from '@/components/layout/auth-layout.component';
 import { TextLink } from '@/components/ui/text-link.component';
 import { ROUTES } from '@/constants/routes.constants';

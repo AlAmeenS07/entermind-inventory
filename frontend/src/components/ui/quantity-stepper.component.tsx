@@ -1,8 +1,14 @@
+/**
+ * Quantity stepper
+ *
+ * "− 2 +": changes a quantity one step at a time, never below `min` or above `max`.
+ * label names the group for screen readers, for example "Quantity of Keyboard".
+ */
+
 type QuantityStepperProps = {
   value: number;
   min: number;
   max: number;
-  // Names the group for screen readers, e.g. "Quantity of Keyboard".
   label: string;
   onChange: (value: number) => void;
 };
@@ -11,7 +17,6 @@ const STEP_CLASSES =
   'h-10 w-10 text-section font-black transition-colors duration-150 motion-reduce:transition-none ' +
   'enabled:hover:bg-signal disabled:cursor-not-allowed disabled:opacity-40';
 
-// − 2 + : changes a quantity one step at a time, never below `min` or above `max`.
 export function QuantityStepper({
   value,
   min,

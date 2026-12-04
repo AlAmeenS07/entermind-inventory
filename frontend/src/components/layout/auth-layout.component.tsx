@@ -1,3 +1,13 @@
+/**
+ * Auth layout
+ *
+ * The shared frame of the sign-in and register pages: a bold poster panel, and the form as a
+ * label card.
+ * - tag: a small mono line above the title, like a field on a shipping label.
+ * - headline: two lines; the second is printed as an inverted stamp.
+ * - tone: signal (orange) for customer pages, ink (black) for admin pages.
+ */
+
 import type { ReactNode } from 'react';
 
 import { BrandMark } from './brand-mark.component';
@@ -6,13 +16,10 @@ export type AuthPanelPoint = { label: string; text: string };
 export type AuthPanelTone = 'signal' | 'ink';
 
 type AuthLayoutProps = {
-  // Small mono line above the title, like a field on a shipping label.
   tag: string;
   title: string;
-  // Two lines: the second one is printed as an inverted stamp.
   headline: readonly [string, string];
   points: readonly AuthPanelPoint[];
-  // signal = customer pages (orange), ink = admin pages (black).
   tone: AuthPanelTone;
   children: ReactNode;
   footer?: ReactNode;
@@ -23,7 +30,6 @@ const PANEL_CLASSES: Record<AuthPanelTone, { panel: string; stamp: string; muted
   ink: { panel: 'bg-ink text-paper', stamp: 'bg-signal text-ink', muted: 'text-paper' },
 };
 
-// Shared frame of the sign-in and register pages: a bold poster panel and the form as a label card.
 export function AuthLayout({
   tag,
   title,

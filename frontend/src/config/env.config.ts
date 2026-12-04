@@ -1,3 +1,10 @@
+/**
+ * Environment config
+ *
+ * Validates the Vite env variables once. Fails fast: a wrong API address would otherwise only
+ * show up later as confusing network errors.
+ */
+
 import { z } from 'zod';
 
 const envSchema = z.object({
@@ -6,7 +13,6 @@ const envSchema = z.object({
 
 const parsed = envSchema.safeParse(import.meta.env);
 
-// Fail fast: a wrong API address would only show up later as confusing network errors.
 if (!parsed.success) {
   throw new Error(`Invalid environment variables:\n${z.prettifyError(parsed.error)}`);
 }

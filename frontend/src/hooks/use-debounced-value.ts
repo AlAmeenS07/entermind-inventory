@@ -1,7 +1,12 @@
+/**
+ * useDebouncedValue
+ *
+ * Returns the value only after it has stopped changing for `delayMs`, so a search box sends one
+ * request when the user pauses typing instead of one per key press.
+ */
+
 import { useEffect, useState } from 'react';
 
-// Returns the value only after it stopped changing for `delayMs`, e.g. so a search box sends one
-// request when the user pauses typing instead of one per key press.
 export function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
 

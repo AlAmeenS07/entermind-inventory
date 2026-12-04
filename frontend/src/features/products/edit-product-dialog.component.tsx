@@ -1,3 +1,10 @@
+/**
+ * Edit product dialog
+ *
+ * Edits the catalogue details only; stock has its own dialog, which protects reserved units.
+ * Save stays disabled until something changes. Server field errors are shown under their field.
+ */
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm } from 'react-hook-form';
 
@@ -26,7 +33,6 @@ type EditProductDialogProps = {
 
 const SERVER_FIELDS = ['name', 'description'] as const;
 
-// Edits the catalogue details only. Stock has its own dialog, which protects reserved units.
 export function EditProductDialog({
   product,
   onClose,
@@ -69,7 +75,6 @@ export function EditProductDialog({
             <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
-            {/* Nothing changed means nothing to save. */}
             <Button type="submit" disabled={isSubmitting || !isDirty}>
               {isSubmitting ? 'Saving…' : 'Save changes'}
             </Button>

@@ -1,4 +1,12 @@
-// Mirror the backend DTOs (backend/src/dtos/reservation.dto.ts): update both in the same commit.
+/**
+ * Reservation types
+ *
+ * Mirror the backend DTOs (backend/src/dtos/reservation.dto.ts): update both in the same commit.
+ * - unitPriceMinor is the price per unit when reserved (paise); later price changes do not affect it.
+ * - The server already reports an overdue PENDING reservation as EXPIRED.
+ * - Dates are ISO strings. While PENDING, the page counts down to expiresAt.
+ * - "My reservations" filters live in the URL (?status=&page=).
+ */
 
 import type { Pagination } from '@/features/products/product.types';
 
@@ -22,18 +30,15 @@ export type ReservationItem = {
   productId: string;
   productName: string;
   quantity: number;
-  // Price per unit when reserved (paise); later price changes do not affect it.
   unitPriceMinor: number;
   lineTotalMinor: number;
 };
 
 export type Reservation = {
   id: string;
-  // The server already reports an overdue PENDING reservation as EXPIRED.
   status: ReservationStatus;
   items: ReservationItem[];
   totalMinor: number;
-  // ISO dates. expiresAt matters while PENDING: the page counts down to it.
   expiresAt: string;
   createdAt: string;
   completedAt: string | null;
@@ -42,7 +47,6 @@ export type Reservation = {
   expiredAt: string | null;
 };
 
-// One line of POST /reservations.
 export type ReservationLineInput = {
   productId: string;
   quantity: number;
@@ -53,7 +57,6 @@ export type ReservationList = {
   pagination: Pagination;
 };
 
-// "My reservations" filters, kept in the URL (?status=&page=).
 export type ReservationFilters = {
   status: ReservationStatus;
   page: number;

@@ -1,3 +1,16 @@
+/**
+ * Cart store
+ *
+ * Carts saved in localStorage (Zustand persist; only the data, never the functions).
+ * - One cart per user id, so two customers sharing a browser never see each other's cart.
+ * - Adding never goes above the available count; setting 0 removes the line.
+ * - setAvailable caps a line at the server's current stock after a failed reserve.
+ * - Each cart has one idempotency key for its checkout, saved with the cart so it survives a
+ *   reload. Every retry of the same cart sends the same key, so a reserve that worked but whose
+ *   answer got lost is never made twice.
+ * - Any change to a cart drops its key, because the server refuses a key reused with different items.
+ */
+
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -7,32 +20,20 @@ import type { Product } from '@/features/products/product.types';
 import type { CartItem } from './cart.types';
 
 type CartState = {
-  // One cart per user id, so two customers sharing a browser never see each other's cart.
   cartsByUser: Record<string, CartItem[]>;
-  // Adds one unit (never more than is available) and refreshes the product snapshot.
   addItem: (userId: string, product: Product) => void;
-  // 0 removes the line; more than is available is capped.
   setQuantity: (userId: string, productId: string, quantity: number) => void;
   removeItem: (userId: string, productId: string) => void;
   clearCart: (userId: string) => void;
-  // The server's current stock after a failed reserve, so the stepper cannot go above it.
   setAvailable: (userId: string, productId: string, availableQuantity: number) => void;
-  // The idempotency key of this cart's checkout. Every retry of the same cart sends the same key,
-  // so a reserve that worked but whose answer got lost is never made twice. Saved with the cart,
-  // so it survives a page reload.
   checkoutKeysByUser: Record<string, string>;
-  // Returns the current key, creating one on the first attempt.
   getCheckoutKey: (userId: string) => string;
-  // Forgets the key, so the next attempt starts a new checkout.
   clearCheckoutKey: (userId: string) => void;
 };
 
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => {
-      // Applies a change to one user's list and leaves every other user's cart untouched.
-      // A changed cart is a new checkout, so its old key is dropped: the server refuses a key
-      // reused with different items.
       const updateCart = (userId: string, change: (items: CartItem[]) => CartItem[]): void => {
         set((state) => {
           const { [userId]: _droppedKey, ...otherKeys } = state.checkoutKeysByUser;
@@ -105,7 +106,6 @@ export const useCartStore = create<CartState>()(
     {
       name: CART_STORAGE_KEY,
       version: 1,
-      // Only the data is saved, never the functions.
       partialize: (state) => ({
         cartsByUser: state.cartsByUser,
         checkoutKeysByUser: state.checkoutKeysByUser,

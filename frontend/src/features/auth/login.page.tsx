@@ -1,3 +1,9 @@
+/**
+ * Login page
+ *
+ * The customer sign-in page, using the shared login form with the CUSTOMER role.
+ */
+
 import { AuthLayout } from '@/components/layout/auth-layout.component';
 import { TextLink } from '@/components/ui/text-link.component';
 import { ROUTES } from '@/constants/routes.constants';

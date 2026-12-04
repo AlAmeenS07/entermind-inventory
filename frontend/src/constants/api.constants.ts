@@ -1,7 +1,16 @@
-// Give up on a request after this long so the UI can show an error instead of hanging.
+/**
+ * API constants
+ *
+ * - Requests give up after a timeout, so the UI shows an error instead of hanging.
+ * - Every API path, under /api/v1 (must match API_V1_PREFIX in the backend).
+ * - NO_REFRESH_PATHS: a 401 from these is a real answer (wrong password, no session), never a
+ *   reason to refresh and retry.
+ * - Client error codes for failures where the server sent no error body.
+ * - 404 never changes on a retry, so queries do not retry it.
+ */
+
 export const API_TIMEOUT_MS = 10_000;
 
-// Must match API_V1_PREFIX in backend/src/constants/server.constants.ts.
 const API_V1 = '/api/v1';
 
 export const API_PATHS = {
@@ -18,7 +27,6 @@ export const API_PATHS = {
   ADMIN_RESERVATIONS: `${API_V1}/admin/reservations`,
 } as const;
 
-// A 401 from these is a real answer (wrong password, no session), never a reason to refresh and retry.
 export const NO_REFRESH_PATHS: readonly string[] = [
   API_PATHS.AUTH_LOGIN,
   API_PATHS.AUTH_ADMIN_LOGIN,
@@ -27,12 +35,10 @@ export const NO_REFRESH_PATHS: readonly string[] = [
   API_PATHS.AUTH_LOGOUT,
 ];
 
-// Error codes created in the browser, for failures where the server sent no error body.
 export const ClientErrorCode = {
   NETWORK_ERROR: 'NETWORK_ERROR',
   UNEXPECTED_RESPONSE: 'UNEXPECTED_RESPONSE',
   UNKNOWN: 'UNKNOWN',
 } as const;
 
-// "Not found" never changes on a retry, so queries do not retry it.
 export const HTTP_NOT_FOUND = 404;

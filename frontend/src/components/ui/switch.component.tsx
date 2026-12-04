@@ -1,12 +1,17 @@
+/**
+ * Switch
+ *
+ * An on/off toggle. The visible text says the state in words, so colour is never the only signal.
+ * label says what it controls, for screen readers (for example "Keyboard active").
+ */
+
 type SwitchProps = {
   checked: boolean;
-  // What the switch controls, read by screen readers, e.g. "Keyboard active".
   label: string;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
 };
 
-// On/off toggle. The visible text says the state in words, so colour is never the only signal.
 export function Switch({
   checked,
   label,

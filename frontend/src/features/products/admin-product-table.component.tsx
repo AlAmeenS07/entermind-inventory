@@ -1,3 +1,10 @@
+/**
+ * Admin product table
+ *
+ * The admin product table. Like the rows, Stock and Reserved are hidden from 640 to 1280px.
+ * pendingStatusId is the product whose status is being saved, so only its switch is disabled.
+ */
+
 import type { AdminProduct } from './admin-product.types';
 import { AdminProductRow } from './admin-product-row.component';
 
@@ -6,13 +13,11 @@ type AdminProductTableProps = {
   onEdit: (product: AdminProduct) => void;
   onAdjustStock: (product: AdminProduct) => void;
   onToggleActive: (product: AdminProduct, isActive: boolean) => void;
-  // The product whose status is being saved, so only its switch is disabled.
   pendingStatusId: string | null;
 };
 
 const HEADING =
   'text-tag px-4 py-3 sm:max-md:px-3 font-mono font-semibold tracking-widest uppercase';
-// Matches the row: Stock and Reserved are hidden from 640 to 1280px.
 const TABLET_HIDDEN = 'sm:max-xl:hidden';
 
 export function AdminProductTable({

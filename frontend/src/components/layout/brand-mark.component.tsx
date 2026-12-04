@@ -1,9 +1,14 @@
+/**
+ * Brand mark
+ *
+ * The text logo: a small stamped "IR" badge next to the product name. On a dark (ink)
+ * background the badge turns orange so it stays visible.
+ */
+
 type BrandMarkProps = {
-  // On a dark (ink) background the badge turns orange so it stays visible.
   onDark?: boolean;
 };
 
-// Text logo: a small stamped "IR" badge next to the product name.
 export function BrandMark({ onDark = false }: BrandMarkProps): React.JSX.Element {
   const badge = onDark ? 'bg-signal text-ink' : 'bg-ink text-signal';
   return (

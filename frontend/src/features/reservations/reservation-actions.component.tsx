@@ -1,3 +1,9 @@
+/**
+ * Reservation actions
+ *
+ * Confirm (the purchase) or Cancel (asks first). Shown only while the reservation is pending.
+ */
+
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button.component';
@@ -11,7 +17,6 @@ type ReservationActionsProps = {
   reservationId: string;
 };
 
-// Confirm (the purchase) or Cancel (asks first). Shown only while the reservation is pending.
 export function ReservationActions({ reservationId }: ReservationActionsProps): React.JSX.Element {
   const completeMutation = useCompleteReservationMutation();
   const cancelMutation = useCancelReservationMutation();

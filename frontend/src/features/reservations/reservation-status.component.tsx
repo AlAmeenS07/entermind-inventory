@@ -1,3 +1,11 @@
+/**
+ * Reservation status
+ *
+ * "Pending · 08:42 left". Colour only adds meaning to the word (ui.md): done is sage, finished
+ * without a sale is muted. Only the status word is a live region, so screen readers hear
+ * "Expired" once instead of every tick of the countdown.
+ */
+
 import { formatCountdown } from '@/lib/format.util';
 
 import { ReservationStatus } from './reservation.types';
@@ -14,7 +22,6 @@ const STATUS_LABELS: Record<ReservationStatus, string> = {
   [ReservationStatus.EXPIRED]: 'Expired',
 };
 
-// Colour only adds meaning to the word (ui.md): done = sage, finished without a sale = muted.
 const STATUS_CLASSES: Record<ReservationStatus, string> = {
   [ReservationStatus.PENDING]: 'text-ink',
   [ReservationStatus.COMPLETED]: 'text-sage',
@@ -22,8 +29,6 @@ const STATUS_CLASSES: Record<ReservationStatus, string> = {
   [ReservationStatus.EXPIRED]: 'text-ink-muted',
 };
 
-// "Pending · 08:42 left". Only the status word is a live region, so screen readers hear
-// "Expired" once instead of every tick of the countdown.
 export function ReservationStatusText({
   status,
   msLeft,

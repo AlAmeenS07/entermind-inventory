@@ -1,13 +1,27 @@
+/**
+ * API client
+ *
+ * The one place that talks to the backend (axios).
+ * - Response shapes mirror backend/src/utils/response.util.ts: update both together.
+ * - Every failure becomes an ApiError, so the UI handles a single error shape (no response at all
+ *   means server down, wrong address, CORS block or timeout).
+ * - It sends the httpOnly refresh cookie (withCredentials) and adds the access token to each request.
+ * - On a 401 it renews the token once and repeats the call; a second 401 is final, so there is no
+ *   endless loop. Auth paths in NO_REFRESH_PATHS are never retried.
+ * - It never imports the auth feature: auth plugs in its handlers with setAuthHandlers()
+ *   (dependency inversion).
+ * - apiGet / apiPost / apiPatch return the payload inside the backend's { data } wrapper;
+ *   undefined query values are left out of the URL.
+ */
+
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 
 import { env } from '@/config/env.config';
 import { API_TIMEOUT_MS, ClientErrorCode, NO_REFRESH_PATHS } from '@/constants/api.constants';
 
-// Mirrors the backend's response shapes (backend/src/utils/response.util.ts): update both together.
 type ApiSuccessBody<T> = { data: T };
 type ApiErrorBody = { error: { code: string; message: string; details?: unknown } };
 
-// The one error type the UI handles, whatever went wrong.
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -20,11 +34,8 @@ export class ApiError extends Error {
   }
 }
 
-// How the client talks to the auth feature without importing it (dependency inversion):
-// the auth feature plugs these in at startup with setAuthHandlers().
 export type AuthHandlers = {
   getAccessToken: () => string | null;
-  // Resolves to a new access token, or null when the session cannot be renewed.
   refreshSession: () => Promise<string | null>;
   onSessionExpired: () => void;
 };
@@ -48,7 +59,6 @@ function toApiError(error: unknown): ApiError {
     return new ApiError(0, ClientErrorCode.UNKNOWN, 'Something unexpected went wrong.');
   }
   if (!error.response) {
-    // No response at all: server down, wrong address, CORS block or timeout.
     return new ApiError(0, ClientErrorCode.NETWORK_ERROR, 'Cannot reach the server. Try again.');
   }
   const { status, data } = error.response;
@@ -65,11 +75,9 @@ function toApiError(error: unknown): ApiError {
 const apiClient = axios.create({
   baseURL: env.VITE_API_BASE_URL,
   timeout: API_TIMEOUT_MS,
-  // Sends the httpOnly refresh-token cookie to the API (it is a different origin in development).
   withCredentials: true,
 });
 
-// Requests already retried once after a refresh, so a second 401 is final (no endless loop).
 const retriedRequests = new WeakSet<InternalAxiosRequestConfig>();
 
 apiClient.interceptors.request.use((config) => {
@@ -80,8 +88,6 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-// 401 on a normal call: the access token expired. Renew it once and repeat the call.
-// Every other failure becomes an ApiError, so components handle a single error shape.
 apiClient.interceptors.response.use(undefined, async (error: unknown) => {
   const config = axios.isAxiosError(error) ? error.config : undefined;
   const canRetry =
@@ -103,16 +109,13 @@ apiClient.interceptors.response.use(undefined, async (error: unknown) => {
   return Promise.reject(toApiError(error));
 });
 
-// Query-string values; undefined ones are left out of the URL by axios.
 export type QueryParams = Record<string, string | number | undefined>;
 
-// Each returns the payload inside the backend's { data } wrapper.
 export async function apiGet<T>(path: string, params?: QueryParams): Promise<T> {
   const response = await apiClient.get<ApiSuccessBody<T>>(path, { params });
   return response.data.data;
 }
 
-// headers: extra request headers, e.g. the Idempotency-Key of a checkout.
 export async function apiPost<T>(
   path: string,
   body?: unknown,

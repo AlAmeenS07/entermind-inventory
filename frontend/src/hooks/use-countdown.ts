@@ -1,9 +1,14 @@
+/**
+ * useCountdown
+ *
+ * Milliseconds left until a deadline (an ISO date), updated every second, never below 0, and
+ * stopping once the time is up. A null deadline means nothing to count down to (returns 0).
+ */
+
 import { useEffect, useState } from 'react';
 
 const TICK_MS = 1000;
 
-// Milliseconds left until `deadline` (an ISO date), updated every second and never below 0.
-// null means there is nothing to count down to, and returns 0.
 export function useCountdown(deadline: string | null): number {
   const deadlineMs = deadline ? Date.parse(deadline) : null;
   const [now, setNow] = useState(() => Date.now());
@@ -16,7 +21,6 @@ export function useCountdown(deadline: string | null): number {
     const timer = setInterval(() => {
       const current = Date.now();
       setNow(current);
-      // Time is up: nothing left to update.
       if (current >= deadlineMs) {
         clearInterval(timer);
       }

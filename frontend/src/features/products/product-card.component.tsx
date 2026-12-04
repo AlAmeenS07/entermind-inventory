@@ -1,3 +1,10 @@
+/**
+ * Product card
+ *
+ * One catalogue item: name and description on top; price, availability and the cart action on a
+ * ruled footer. Out of stock means a muted card with "Out of stock" text and no action (ui.md).
+ */
+
 import { AddToCart } from '@/features/cart/add-to-cart.component';
 import { formatPaise } from '@/lib/money.util';
 
@@ -7,8 +14,6 @@ type ProductCardProps = {
   product: Product;
 };
 
-// One catalogue item: name and description on top; price, availability and the cart action on a
-// ruled footer. Out of stock = muted card with "Out of stock" text and no action (ui.md).
 export function ProductCard({ product }: ProductCardProps): React.JSX.Element {
   const isOutOfStock = product.availableQuantity === 0;
 

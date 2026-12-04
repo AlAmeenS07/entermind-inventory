@@ -1,3 +1,10 @@
+/**
+ * Reservation list
+ *
+ * Picks one of the four states every data view has: loading, error, empty or data.
+ * The empty message depends on the status tab.
+ */
+
 import type { UseQueryResult } from '@tanstack/react-query';
 
 import { EmptyState } from '@/components/ui/empty-state.component';
@@ -25,7 +32,6 @@ const EMPTY_MESSAGES: Record<ReservationStatus, string> = {
   [ReservationStatus.COMPLETED]: 'No completed reservations yet.',
 };
 
-// Picks one of the four states every data view has: loading, error, empty or data.
 export function ReservationList({ query, status }: ReservationListProps): React.JSX.Element {
   if (query.isPending) {
     return <LoadingRows rows={3} label="Loading reservations" />;

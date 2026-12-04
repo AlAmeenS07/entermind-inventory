@@ -1,3 +1,9 @@
+/**
+ * useAdjustStockMutation
+ *
+ * Adds or removes stock. Every list page may show this product, so all of them refetch on success.
+ */
+
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -17,7 +23,6 @@ export function useAdjustStockMutation(): UseMutationResult<
 
   return useMutation({
     mutationFn: ({ id, delta }) => adminProductApi.adjustStock(id, delta),
-    // Every list page may show this product, so all of them refetch.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: adminProductKeys.all }),
   });
 }

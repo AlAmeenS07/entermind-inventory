@@ -1,3 +1,12 @@
+/**
+ * Confirm dialog
+ *
+ * "Are you sure?" for actions that are hard to undo. Cancel comes first, so it has the focus.
+ * - cancelLabel: rename the close button when "Cancel" would be confusing, for example
+ *   "Keep it" next to "Cancel reservation".
+ * - pendingLabel: shown on the confirm button while the action runs, for example "Signing out…".
+ */
+
 import { Button } from './button.component';
 import { Dialog } from './dialog.component';
 import { DialogActions } from './dialog-actions.component';
@@ -7,17 +16,13 @@ type ConfirmDialogProps = {
   title: string;
   message: string;
   confirmLabel: string;
-  // The button that closes without acting. Rename it when "Cancel" would be confusing,
-  // e.g. "Keep it" next to "Cancel reservation".
   cancelLabel?: string;
-  // Shown on the confirm button while the action runs, e.g. "Signing out…".
   pendingLabel: string;
   isPending: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-// "Are you sure?" for actions that are hard to undo. Cancel comes first, so it has the focus.
 export function ConfirmDialog({
   open,
   title,

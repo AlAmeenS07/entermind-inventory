@@ -1,3 +1,9 @@
+/**
+ * useCreateReservationMutation
+ *
+ * Reserves a list of lines with the cart's idempotency key.
+ */
+
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';

@@ -1,3 +1,10 @@
+/**
+ * Admin reservations page
+ *
+ * Coordinates the admin reservations screen: filters (URL), data (query), cancel and its result.
+ * If the current page becomes empty (for example its last pending one was cancelled), it steps back.
+ */
+
 import { useEffect, useState } from 'react';
 
 import { PageHeader } from '@/components/layout/page-header.component';
@@ -13,7 +20,6 @@ import { useAdminCancelReservationMutation } from './use-admin-cancel-reservatio
 import { useAdminReservationFilters } from './use-admin-reservation-filters';
 import { useAdminReservationsQuery } from './use-admin-reservations-query';
 
-// Coordinates the admin reservations screen: filters (URL), data (query), cancel and its result.
 export function AdminReservationsPage(): React.JSX.Element {
   const { filters, setSearch, setStatus, setPage } = useAdminReservationFilters();
   const reservationsQuery = useAdminReservationsQuery(filters);
@@ -21,7 +27,6 @@ export function AdminReservationsPage(): React.JSX.Element {
   const [toCancel, setToCancel] = useState<AdminReservation | null>(null);
   const [notice, setNotice] = useState<NoticeMessage | null>(null);
 
-  // If the current page became empty (e.g. its last pending one was cancelled), step back.
   const totalPages = reservationsQuery.data?.pagination.totalPages ?? 0;
   useEffect(() => {
     if (reservationsQuery.data && filters.page > Math.max(totalPages, 1)) {

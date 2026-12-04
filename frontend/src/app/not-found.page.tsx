@@ -1,3 +1,9 @@
+/**
+ * Not-found page
+ *
+ * Shown for any URL the router does not know.
+ */
+
 import { TextLink } from '@/components/ui/text-link.component';
 import { ROUTES } from '@/constants/routes.constants';
 

@@ -1,3 +1,11 @@
+/**
+ * Admin reservation row
+ *
+ * One reservation in the admin table. Below 640px each cell becomes a "Label: value" line
+ * (ui.md responsive tables). Long emails may break anywhere on small screens; on wide ones
+ * they stay on one line.
+ */
+
 import { Button } from '@/components/ui/button.component';
 import { formatDateTime } from '@/lib/format.util';
 import { formatPaise } from '@/lib/money.util';
@@ -13,7 +21,6 @@ type AdminReservationRowProps = {
   isCancelling: boolean;
 };
 
-// Below 640px each cell becomes a "Label: value" line (ui.md responsive tables).
 const CELL = 'px-4 py-3 align-top max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:py-1.5';
 const MOBILE_LABEL = 'text-tag text-ink-muted font-mono tracking-widest uppercase sm:hidden';
 const SHORT_ID_LENGTH = 8;
@@ -34,7 +41,6 @@ export function AdminReservationRow({
     >
       <td className={CELL}>
         <span className={MOBILE_LABEL}>Customer</span>
-        {/* Long emails may break anywhere on small screens; on wide ones they stay on one line. */}
         <span className="font-mono break-all max-sm:text-right xl:break-normal xl:whitespace-nowrap">
           {reservation.customer.email}
         </span>

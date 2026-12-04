@@ -1,3 +1,14 @@
+/**
+ * App router
+ *
+ * Every page of the app, grouped by who may open it:
+ * - /health: anyone.
+ * - Sign-in and register pages: signed-out visitors only.
+ * - Shop, cart, reservations and profile: signed-in customers.
+ * - Admin pages: signed-in admins; /admin has no page of its own and opens Products.
+ * - Any other URL: the 404 page.
+ */
+
 import { createBrowserRouter, Navigate } from 'react-router';
 
 import { GuestOnly } from '@/app/guards/guest-only.component';
@@ -23,7 +34,6 @@ import { ReservationsPage } from '@/features/reservations/reservations.page';
 export const appRouter = createBrowserRouter([
   { path: ROUTES.HEALTH, element: <HealthStatusPage /> },
 
-  // Signed-out visitors only.
   {
     element: <GuestOnly />,
     children: [
@@ -33,7 +43,6 @@ export const appRouter = createBrowserRouter([
     ],
   },
 
-  // Customers.
   {
     element: <RequireAuth loginPath={ROUTES.LOGIN} />,
     children: [
@@ -55,7 +64,6 @@ export const appRouter = createBrowserRouter([
     ],
   },
 
-  // Admins.
   {
     element: <RequireAuth loginPath={ROUTES.ADMIN_LOGIN} />,
     children: [
@@ -65,7 +73,6 @@ export const appRouter = createBrowserRouter([
           {
             element: <AdminLayout />,
             children: [
-              // /admin has no page of its own: it opens the first section.
               { path: ROUTES.ADMIN, element: <Navigate to={ROUTES.ADMIN_PRODUCTS} replace /> },
               { path: ROUTES.ADMIN_PRODUCTS, element: <AdminProductsPage /> },
               { path: ROUTES.ADMIN_RESERVATIONS, element: <AdminReservationsPage /> },
@@ -76,6 +83,5 @@ export const appRouter = createBrowserRouter([
     ],
   },
 
-  // Any URL not matched above.
   { path: '*', element: <NotFoundPage /> },
 ]);

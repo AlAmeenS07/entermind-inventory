@@ -1,9 +1,14 @@
+/**
+ * Cart link
+ *
+ * The header shortcut to the cart, showing the number of units in it.
+ */
+
 import { NavLink } from 'react-router';
 
 import { ROUTES } from '@/constants/routes.constants';
 import { useCart } from '@/features/cart/use-cart';
 
-// Header shortcut to the cart, with the number of units in it.
 export function CartLink(): React.JSX.Element {
   const { totalQuantity } = useCart();
 

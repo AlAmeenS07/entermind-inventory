@@ -1,3 +1,10 @@
+/**
+ * Create product dialog
+ *
+ * Adds a product with its starting stock. Server field errors that share a name with a form
+ * field are shown under that field.
+ */
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm } from 'react-hook-form';
 
@@ -22,7 +29,6 @@ type CreateProductDialogProps = {
   onDone: (message: string) => void;
 };
 
-// Server field errors that share a name with a form field are shown under that field.
 const SERVER_FIELDS = ['name', 'description'] as const;
 
 const EMPTY_PRODUCT: CreateProductFormValues = {

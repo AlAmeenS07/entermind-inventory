@@ -1,3 +1,11 @@
+/**
+ * Cart summary
+ *
+ * Totals beside the cart on desktop, below it on phones.
+ * - error: why the last reserve failed, when no single line explains it (for example no connection).
+ * - When the same cart can be sent again safely (same checkout key), the button says so.
+ */
+
 import { Button } from '@/components/ui/button.component';
 import { RESERVATION_HOLD_MINUTES } from '@/constants/reservation.constants';
 import { formatPaise } from '@/lib/money.util';
@@ -7,14 +15,11 @@ type CartSummaryProps = {
   totalMinor: number;
   onReserve: () => void;
   isReserving: boolean;
-  // Why the last reserve failed, when no single line explains it (e.g. no connection).
   error: string | null;
-  // The same cart can be sent again safely (same checkout key), so the button says so.
   canRetry: boolean;
   onClear: () => void;
 };
 
-// Totals beside the cart on desktop, below it on phones.
 export function CartSummary({
   totalQuantity,
   totalMinor,

@@ -1,3 +1,11 @@
+/**
+ * Auth API
+ *
+ * Calls to the auth endpoints.
+ * - register sends only email and password (confirmPassword is a form-only field).
+ * - refresh and logout use the httpOnly cookie: the browser sends it, this code never sees it.
+ */
+
 import { API_PATHS } from '@/constants/api.constants';
 import { apiPost } from '@/lib/api-client';
 
@@ -11,11 +19,9 @@ export const authApi = {
   adminLogin(values: LoginFormValues): Promise<AuthResponse> {
     return apiPost<AuthResponse>(API_PATHS.AUTH_ADMIN_LOGIN, values);
   },
-  // confirmPassword is a form-only field, so only email and password are sent.
   register({ email, password }: RegisterFormValues): Promise<AuthResponse> {
     return apiPost<AuthResponse>(API_PATHS.AUTH_REGISTER, { email, password });
   },
-  // Uses the httpOnly cookie; the browser sends it, this code never sees it.
   refresh(): Promise<AuthResponse> {
     return apiPost<AuthResponse>(API_PATHS.AUTH_REFRESH);
   },

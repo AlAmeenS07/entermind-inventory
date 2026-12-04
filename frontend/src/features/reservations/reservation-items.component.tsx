@@ -1,3 +1,9 @@
+/**
+ * Reservation items
+ *
+ * The reserved lines, at the prices locked in when reserving.
+ */
+
 import { formatPaise } from '@/lib/money.util';
 
 import type { ReservationItem } from './reservation.types';
@@ -6,7 +12,6 @@ type ReservationItemsProps = {
   items: ReservationItem[];
 };
 
-// The reserved lines, at the prices locked in when reserving.
 export function ReservationItems({ items }: ReservationItemsProps): React.JSX.Element {
   return (
     <ul

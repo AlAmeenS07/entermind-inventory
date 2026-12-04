@@ -1,3 +1,9 @@
+/**
+ * Require-role guard
+ *
+ * Runs inside RequireAuth. A signed-in user with another role is sent to their own home page.
+ */
+
 import { Navigate, Outlet } from 'react-router';
 
 import { ROLE_HOME } from '@/constants/routes.constants';
@@ -8,7 +14,6 @@ type RequireRoleProps = {
   role: Role;
 };
 
-// Runs inside RequireAuth. A signed-in user with another role is sent to their own home page.
 export function RequireRole({ role }: RequireRoleProps): React.JSX.Element | null {
   const userRole = useAuthStore((state) => state.user?.role);
 

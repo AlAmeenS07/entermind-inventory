@@ -1,3 +1,12 @@
+/**
+ * Admin product form schemas
+ *
+ * Form values stay text (what the inputs hold) and are converted to API numbers on submit.
+ * The rules match the backend (backend/src/schemas/product.schema.ts), with friendly messages.
+ * Stock forms take "Add 10" or "Remove 3": always a positive amount, and the direction gives
+ * the sign of the delta.
+ */
+
 import { z } from 'zod';
 
 import {
@@ -8,9 +17,6 @@ import {
 import { RUPEE_AMOUNT_PATTERN, rupeesToPaise } from '@/lib/money.util';
 
 import type { CreateProductInput, UpdateProductInput } from './admin-product.types';
-
-// Form values stay text (what the inputs hold) and are converted to API numbers on submit.
-// Same rules as the backend (backend/src/schemas/product.schema.ts), with friendly messages.
 
 const WHOLE_NUMBER_PATTERN = /^\d+$/;
 
@@ -52,7 +58,6 @@ export const StockDirection = {
 } as const;
 export type StockDirection = (typeof StockDirection)[keyof typeof StockDirection];
 
-// "Add 10" or "Remove 3": always a positive amount; the direction gives the sign of the delta.
 export const adjustStockSchema = z.object({
   direction: z.enum(StockDirection),
   quantity: z

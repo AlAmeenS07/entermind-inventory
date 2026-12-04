@@ -1,3 +1,11 @@
+/**
+ * Button
+ *
+ * A printed-sticker press: it lifts a little on hover and sinks into its shadow when clicked.
+ * Variants (ui.md): primary is signal orange with ink text (white on orange fails contrast);
+ * secondary is white.
+ */
+
 import type { ComponentProps } from 'react';
 
 type ButtonVariant = 'primary' | 'secondary';
@@ -6,7 +14,6 @@ type ButtonProps = ComponentProps<'button'> & {
   variant?: ButtonVariant;
 };
 
-// Printed-sticker press: lifts a little on hover, sinks into its shadow when clicked.
 const BASE_CLASSES =
   'min-h-11 whitespace-nowrap rounded-control border-2 border-ink px-5 font-black tracking-wide uppercase text-meta ' +
   'shadow-hard-sm transition duration-150 motion-reduce:transition-none ' +
@@ -14,7 +21,6 @@ const BASE_CLASSES =
   'enabled:active:translate-x-0.75 enabled:active:translate-y-0.75 enabled:active:shadow-none ' +
   'disabled:cursor-not-allowed disabled:opacity-60';
 
-// ui.md: primary = signal orange with ink text (white on orange fails contrast); secondary = white.
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-signal text-ink',
   secondary: 'bg-surface text-ink',

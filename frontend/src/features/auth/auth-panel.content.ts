@@ -1,6 +1,12 @@
+/**
+ * Auth panel content
+ *
+ * Text for the poster panel on the auth pages: how the product works, in three steps, for
+ * customers and for admins.
+ */
+
 import type { AuthPanelPoint } from '@/components/layout/auth-layout.component';
 
-// Text for the poster panel on the auth pages: how the product works, in three steps.
 export const CUSTOMER_PANEL_POINTS: readonly AuthPanelPoint[] = [
   { label: 'Pick', text: 'Choose what you need from live stock.' },
   { label: 'Hold', text: 'We set it aside for 10 minutes.' },

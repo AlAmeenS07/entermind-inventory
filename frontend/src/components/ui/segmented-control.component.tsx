@@ -1,3 +1,13 @@
+/**
+ * Segmented control
+ *
+ * A row of joined toggle buttons where exactly one is selected (for example All / Active / Inactive).
+ * - The 2px gaps show the ink background as dividers.
+ * - When the options do not fit one row (for example five on a phone), they wrap and grow to fill
+ *   each row, so no label is cut off.
+ * - Below 640px the text and padding are smaller, so four options still fit one row at 360px.
+ */
+
 type SegmentedOption<T extends string> = {
   value: T;
   label: string;
@@ -10,7 +20,6 @@ type SegmentedControlProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
-// A row of joined toggle buttons where exactly one is selected (e.g. All / Active / Inactive).
 export function SegmentedControl<T extends string>({
   label,
   options,
@@ -22,8 +31,6 @@ export function SegmentedControl<T extends string>({
       <legend className="text-tag mb-1.5 font-mono font-semibold tracking-widest uppercase">
         {label}
       </legend>
-      {/* The 2px gaps show the ink background as dividers. When the options do not fit one row
-          (e.g. five on a phone), they wrap and grow to fill each row, so no label is cut off. */}
       <div className="border-ink bg-ink rounded-control flex flex-wrap gap-0.5 overflow-hidden border-2">
         {options.map((option) => {
           const selected = option.value === value;
@@ -33,7 +40,6 @@ export function SegmentedControl<T extends string>({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(option.value)}
-              // Smaller text and padding below 640px, so four options still fit one row at 360px.
               className={`text-tag sm:text-meta min-h-11 shrink-0 grow px-1.5 font-black whitespace-nowrap uppercase transition-colors duration-150 sm:px-3 sm:tracking-wide ${
                 selected ? 'bg-ink text-paper' : 'bg-surface text-ink hover:bg-paper'
               }`}

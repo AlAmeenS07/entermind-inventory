@@ -1,3 +1,10 @@
+/**
+ * Product list
+ *
+ * Picks one of the four states every data view has: loading, error, empty or data.
+ * hasSearch changes the empty message when a search is applied.
+ */
+
 import type { UseQueryResult } from '@tanstack/react-query';
 
 import { EmptyState } from '@/components/ui/empty-state.component';
@@ -11,11 +18,9 @@ import { ProductGrid } from './product-grid.component';
 
 type ProductListProps = {
   query: UseQueryResult<ProductListData, ApiError>;
-  // True when a search is applied (changes the empty message).
   hasSearch: boolean;
 };
 
-// Picks one of the four states every data view has: loading, error, empty or data.
 export function ProductList({ query, hasSearch }: ProductListProps): React.JSX.Element {
   if (query.isPending) {
     return <LoadingCards cards={PRODUCTS_PAGE_SIZE} label="Loading products" />;

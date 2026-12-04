@@ -1,3 +1,10 @@
+/**
+ * Reservation summary
+ *
+ * Status, countdown, total, what happened last (in words) and the actions: beside the items on
+ * desktop, below them on phones. An admin cancel has its own red message (CancelledByAdmin).
+ */
+
 import { formatDateTime } from '@/lib/format.util';
 import { formatPaise } from '@/lib/money.util';
 
@@ -11,12 +18,10 @@ type ReservationSummaryProps = {
   reservation: Reservation;
 };
 
-// What happened last, in words.
 function outcomeOf(reservation: Reservation, status: ReservationStatus): string | null {
   if (status === ReservationStatus.COMPLETED && reservation.completedAt) {
     return `Confirmed on ${formatDateTime(reservation.completedAt)}.`;
   }
-  // A cancel by the admin has its own red message (CancelledByAdmin).
   if (status === ReservationStatus.CANCELLED && reservation.cancelledAt) {
     return `Cancelled by you on ${formatDateTime(reservation.cancelledAt)}.`;
   }
@@ -26,7 +31,6 @@ function outcomeOf(reservation: Reservation, status: ReservationStatus): string 
   return null;
 }
 
-// Status, countdown, total and actions: beside the items on desktop, below them on phones.
 export function ReservationSummary({ reservation }: ReservationSummaryProps): React.JSX.Element {
   const { status, msLeft } = useReservationCountdown(reservation);
   const isPending = status === ReservationStatus.PENDING;

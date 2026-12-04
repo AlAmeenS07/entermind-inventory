@@ -1,3 +1,10 @@
+/**
+ * useCompleteReservationMutation
+ *
+ * Confirms (completes) the customer's reservation. If refused (for example it just expired), the
+ * reservation is reloaded so the page shows the real state.
+ */
+
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -12,7 +19,6 @@ export function useCompleteReservationMutation(): UseMutationResult<Reservation,
   return useMutation({
     mutationFn: (id) => reservationApi.complete(id),
     onSuccess: (reservation) => applyReservationChange(queryClient, reservation),
-    // Refused (e.g. it just expired): reload it so the page shows the real state.
     onError: (_error, id) =>
       queryClient.invalidateQueries({ queryKey: reservationKeys.detail(id) }),
   });

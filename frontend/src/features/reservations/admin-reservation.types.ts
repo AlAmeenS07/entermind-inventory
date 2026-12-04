@@ -1,10 +1,15 @@
-// Mirror the backend DTOs (backend/src/dtos/reservation.dto.ts): update both in the same commit.
+/**
+ * Admin reservation types
+ *
+ * Mirror the backend DTOs (backend/src/dtos/reservation.dto.ts): update both in the same commit.
+ * The admin also sees whose reservation it is. The table filters live in the URL
+ * (?search=&status=&page=); search matches the customer's email, and ALL means every status.
+ */
 
 import type { Pagination } from '@/features/products/product.types';
 
 import { type Reservation, ReservationStatus } from './reservation.types';
 
-// The admin also sees whose reservation it is.
 export type AdminReservation = Reservation & {
   customer: { id: string; email: string };
 };
@@ -14,7 +19,6 @@ export type AdminReservationList = {
   pagination: Pagination;
 };
 
-// The status filter: every status, or one of them.
 export const AdminReservationStatusFilter = {
   ALL: 'ALL',
   ...ReservationStatus,
@@ -23,7 +27,6 @@ export const AdminReservationStatusFilter = {
 export type AdminReservationStatusFilter =
   (typeof AdminReservationStatusFilter)[keyof typeof AdminReservationStatusFilter];
 
-// The table filters, kept in the URL (?search=&status=&page=). search matches the customer email.
 export type AdminReservationFilters = {
   search: string;
   status: AdminReservationStatusFilter;

@@ -1,3 +1,10 @@
+/**
+ * App layout
+ *
+ * The customer frame (ui.md header): an ink bar with the logo on the left and the cart and
+ * account menu on the right, then a hazard-tape edge.
+ */
+
 import { Link, Outlet } from 'react-router';
 
 import { ROUTES } from '@/constants/routes.constants';
@@ -6,8 +13,6 @@ import { AccountMenu } from './account-menu.component';
 import { BrandMark } from './brand-mark.component';
 import { CartLink } from './cart-link.component';
 
-// Customer frame (ui.md header): an ink bar with the logo left, the cart and the account menu
-// right, then a hazard-tape edge.
 export function AppLayout(): React.JSX.Element {
   return (
     <>

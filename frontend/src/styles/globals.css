@@ -1,10 +1,16 @@
+/**
+ * Global styles
+ *
+ * Design tokens from standards/ui.md ("Dispatch label": ink, kraft paper, safety orange),
+ * declared once. Each `--x-*: initial` removes Tailwind's defaults for that group, so only these
+ * tokens exist: classes like `bg-indigo-500` or `rounded-xl` simply generate no CSS.
+ * - Hard offset shadows give flat, printed-sticker depth instead of soft blurred glows.
+ * - hazard-tape: a hard-edged repeating pattern, used as a thin accent band.
+ * - Every interactive element shows a visible keyboard focus outline (ui.md accessibility).
+ */
+
 @import "tailwindcss";
 
-/*
- * Design tokens from standards/ui.md ("Dispatch label": ink, kraft paper, safety orange), declared once.
- * Each `--x-*: initial` removes Tailwind's defaults for that group, so only these tokens
- * exist: classes like `bg-indigo-500` or `rounded-xl` simply generate no CSS.
- */
 @theme {
   --color-*: initial;
   --color-ink: #141414;
@@ -32,7 +38,6 @@
   --radius-*: initial;
   --radius-control: 4px;
 
-  /* Hard offset shadows: flat, printed-sticker depth instead of soft blurred glows. */
   --shadow-*: initial;
   --shadow-hard: 6px 6px 0 0 var(--color-ink);
   --shadow-hard-sm: 3px 3px 0 0 var(--color-ink);
@@ -41,7 +46,6 @@
   --container-content: 1100px;
 }
 
-/* Hazard tape: a hard-edged repeating pattern (no soft gradient), used as a thin accent band. */
 @utility hazard-tape {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -55,7 +59,6 @@
     @apply bg-paper font-normal text-body text-ink antialiased;
   }
 
-  /* Visible keyboard focus on every interactive element (ui.md accessibility). */
   :focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 3px;

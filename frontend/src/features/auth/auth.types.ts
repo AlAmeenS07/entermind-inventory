@@ -1,4 +1,8 @@
-// Mirror the backend DTOs (backend/src/dtos/auth.dto.ts): update both in the same commit.
+/**
+ * Auth types
+ *
+ * Mirror the backend DTOs (backend/src/dtos/auth.dto.ts): update both in the same commit.
+ */
 
 export const Role = {
   CUSTOMER: 'CUSTOMER',

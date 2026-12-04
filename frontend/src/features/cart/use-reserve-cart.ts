@@ -1,3 +1,14 @@
+/**
+ * useReserveCart
+ *
+ * Reserves the whole cart. Every attempt for the same cart sends the same idempotency key, so a
+ * retry after a lost answer returns the reservation already made instead of reserving twice.
+ * - Success: the cart is cleared and the reservation page opens.
+ * - Not enough stock: the stepper is capped at what the server says is left, and the line is marked.
+ * - Key reused (the cart changed in another tab): the key is dropped, so the next try is new.
+ * - No answer or a server error: sending the same cart again is safe, and the summary says so.
+ */
+
 import { useNavigate } from 'react-router';
 
 import { ClientErrorCode } from '@/constants/api.constants';
@@ -13,18 +24,12 @@ const HTTP_SERVER_ERROR = 500;
 type ReserveCart = {
   reserve: () => void;
   isReserving: boolean;
-  // The cart line that made the last attempt fail, if one did.
   lineProblem: LineProblem | null;
-  // Any other reason the last attempt failed, for the summary panel.
   error: string | null;
-  // The answer never arrived or the server failed: sending the same cart again is safe.
   canRetry: boolean;
-  // Forgets the last failure (call it when the cart changes).
   reset: () => void;
 };
 
-// Reserve the whole cart. Every attempt for the same cart sends the same idempotency key, so a
-// retry after a lost answer returns the reservation already made instead of reserving twice.
 export function useReserveCart(): ReserveCart {
   const cart = useCart();
   const navigate = useNavigate();
@@ -41,11 +46,9 @@ export function useReserveCart(): ReserveCart {
         },
         onError: (failure) => {
           const problem = lineProblemOf(failure);
-          // Cap the stepper at what the server says is left.
           if (problem?.availableQuantity !== undefined) {
             cart.setAvailable(problem.productId, problem.availableQuantity);
           }
-          // The key belongs to another version of this cart (e.g. changed in another tab).
           if (failure.code === ReservationErrorCode.IDEMPOTENCY_KEY_REUSED) {
             cart.clearCheckoutKey();
           }

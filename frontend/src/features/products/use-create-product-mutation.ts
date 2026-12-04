@@ -1,3 +1,9 @@
+/**
+ * useCreateProductMutation
+ *
+ * Adds a product. Every list page may show this product, so all of them refetch on success.
+ */
+
 import { type UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -15,7 +21,6 @@ export function useCreateProductMutation(): UseMutationResult<
 
   return useMutation({
     mutationFn: adminProductApi.create,
-    // Every list page may show this product, so all of them refetch.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: adminProductKeys.all }),
   });
 }

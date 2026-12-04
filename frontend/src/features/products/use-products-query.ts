@@ -1,3 +1,10 @@
+/**
+ * useProductsQuery
+ *
+ * One page of the customer catalogue. Keeps showing the current page while the next one loads, so the list does not
+ * flash empty.
+ */
+
 import { keepPreviousData, type UseQueryResult, useQuery } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -10,7 +17,6 @@ export function useProductsQuery(filters: ProductFilters): UseQueryResult<Produc
   return useQuery({
     queryKey: productKeys.list(filters),
     queryFn: () => productApi.list(filters),
-    // Keeps showing the current page while the next one loads, so the table does not flash empty.
     placeholderData: keepPreviousData,
   });
 }

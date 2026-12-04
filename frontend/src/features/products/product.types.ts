@@ -1,11 +1,15 @@
-// Mirror the backend DTOs (backend/src/dtos/product.dto.ts, pagination.dto.ts): update both together.
+/**
+ * Product types
+ *
+ * Mirror the backend DTOs (backend/src/dtos/product.dto.ts, pagination.dto.ts): update both together.
+ * A customer sees no stock internals, only what can still be reserved. Prices are integer paise
+ * (₹4,499.00 is 449900). The catalogue filters live in the URL (?search=&page=).
+ */
 
-// What a customer sees about a product: no stock internals, only what can still be reserved.
 export type Product = {
   id: string;
   name: string;
   description: string;
-  // Integer paise: ₹4,499.00 is 449900.
   priceMinor: number;
   availableQuantity: number;
 };
@@ -22,7 +26,6 @@ export type ProductList = {
   pagination: Pagination;
 };
 
-// The catalogue filters, kept in the URL (?search=&page=).
 export type ProductFilters = {
   search: string;
   page: number;

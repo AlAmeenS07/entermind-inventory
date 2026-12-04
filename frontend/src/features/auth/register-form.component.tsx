@@ -1,3 +1,10 @@
+/**
+ * Register form
+ *
+ * On success the customer is signed in, and the guest-only guard moves them to their home page.
+ * A taken email is shown under the email field.
+ */
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
@@ -14,7 +21,6 @@ import { useRegisterMutation } from './use-register-mutation';
 const REGISTER_FIELDS = ['email', 'password'] as const;
 const EMAIL_TAKEN = 'EMAIL_TAKEN';
 
-// On success the customer is signed in, and the guest-only guard moves them to their home page.
 export function RegisterForm(): React.JSX.Element {
   const registerUser = useRegisterMutation();
   const {

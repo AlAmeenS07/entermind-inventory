@@ -1,3 +1,10 @@
+/**
+ * Login form
+ *
+ * Used by both sign-in pages; role picks the endpoint (customer or admin). On success the session
+ * is stored, and the guest-only guard moves the user to their home page.
+ */
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
@@ -12,13 +19,11 @@ import type { Role } from './auth.types';
 import { useLoginMutation } from './use-login-mutation';
 
 type LoginFormProps = {
-  // Picks the login endpoint: customer or admin.
   role: Role;
 };
 
 const LOGIN_FIELDS = ['email', 'password'] as const;
 
-// On success the session is stored, and the guest-only guard moves the user to their home page.
 export function LoginForm({ role }: LoginFormProps): React.JSX.Element {
   const login = useLoginMutation(role);
   const {

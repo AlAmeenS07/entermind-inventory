@@ -1,3 +1,10 @@
+/**
+ * Admin layout
+ *
+ * The admin frame: an ink sidebar on large screens; on smaller ones a top bar whose menu button
+ * shows the same navigation.
+ */
+
 import { useState } from 'react';
 import { Outlet } from 'react-router';
 
@@ -8,8 +15,6 @@ import { SignOutButton } from '@/features/auth/sign-out-button.component';
 import { AdminNav } from './admin-nav.component';
 import { BrandMark } from './brand-mark.component';
 
-// Admin frame: an ink sidebar on large screens; on smaller ones a top bar whose menu button
-// shows the same navigation.
 export function AdminLayout(): React.JSX.Element {
   const email = useAuthStore((state) => state.user?.email);
   const [menuOpen, setMenuOpen] = useState(false);

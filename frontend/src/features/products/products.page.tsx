@@ -1,3 +1,10 @@
+/**
+ * Products page
+ *
+ * The customer catalogue: search by name and page through active products. If the page in the
+ * URL is past the last page (for example products were removed), it steps back.
+ */
+
 import { useEffect } from 'react';
 
 import { PageHeader } from '@/components/layout/page-header.component';
@@ -8,12 +15,10 @@ import { ProductList } from './product-list.component';
 import { useProductFilters } from './use-product-filters';
 import { useProductsQuery } from './use-products-query';
 
-// The customer catalogue: search by name, page through active products.
 export function ProductsPage(): React.JSX.Element {
   const { filters, setSearch, setPage } = useProductFilters();
   const productsQuery = useProductsQuery(filters);
 
-  // If the page in the URL is past the last page (e.g. products were removed), step back.
   const totalPages = productsQuery.data?.pagination.totalPages ?? 0;
   useEffect(() => {
     if (productsQuery.data && filters.page > Math.max(totalPages, 1)) {

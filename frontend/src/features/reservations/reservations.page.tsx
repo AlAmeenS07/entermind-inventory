@@ -1,3 +1,9 @@
+/**
+ * Reservations page
+ *
+ * The customer's reservations, one status at a time; each row opens its page.
+ */
+
 import { PageHeader } from '@/components/layout/page-header.component';
 import { Pagination } from '@/components/ui/pagination.component';
 import { SegmentedControl } from '@/components/ui/segmented-control.component';
@@ -14,7 +20,6 @@ const STATUS_OPTIONS = [
   { value: ReservationStatus.COMPLETED, label: 'Completed' },
 ] as const;
 
-// The customer's reservations, one status at a time; each row opens its page.
 export function ReservationsPage(): React.JSX.Element {
   const { filters, setStatus, setPage } = useReservationFilters();
   const query = useReservationsQuery(filters);

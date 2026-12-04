@@ -1,3 +1,9 @@
+/**
+ * Admin reservation toolbar
+ *
+ * The customer email search and the status filter above the admin reservations table.
+ */
+
 import { SearchField } from '@/components/ui/search-field.component';
 import { SegmentedControl } from '@/components/ui/segmented-control.component';
 

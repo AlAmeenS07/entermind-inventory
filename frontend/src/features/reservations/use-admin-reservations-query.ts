@@ -1,3 +1,9 @@
+/**
+ * useAdminReservationsQuery
+ *
+ * One page of the admin reservations table. Keeps the current page on screen while the next loads.
+ */
+
 import { keepPreviousData, type UseQueryResult, useQuery } from '@tanstack/react-query';
 
 import type { ApiError } from '@/lib/api-client';
@@ -12,7 +18,6 @@ export function useAdminReservationsQuery(
   return useQuery({
     queryKey: reservationKeys.adminList(filters),
     queryFn: () => adminReservationApi.list(filters),
-    // Keeps the current page on screen while the next one loads.
     placeholderData: keepPreviousData,
   });
 }

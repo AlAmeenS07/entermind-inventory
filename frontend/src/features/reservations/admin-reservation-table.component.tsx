@@ -1,10 +1,16 @@
+/**
+ * Admin reservation table
+ *
+ * The admin reservations table. Non-essential columns are hidden between 640 and 1024px so the
+ * table fits (ui.md). cancellingId is the reservation being cancelled, so only its button is disabled.
+ */
+
 import type { AdminReservation } from './admin-reservation.types';
 import { AdminReservationRow } from './admin-reservation-row.component';
 
 type AdminReservationTableProps = {
   reservations: AdminReservation[];
   onCancel: (reservation: AdminReservation) => void;
-  // The reservation being cancelled, so only its button is disabled.
   cancellingId: string | null;
 };
 
@@ -33,7 +39,6 @@ export function AdminReservationTable({
             <th scope="col" className={`${HEADING} text-right`}>
               Total
             </th>
-            {/* Not essential: hidden between 640 and 1024px so the table fits (ui.md). */}
             <th scope="col" className={`${HEADING} text-left sm:max-lg:hidden`}>
               Reserved
             </th>

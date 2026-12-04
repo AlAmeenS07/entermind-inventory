@@ -1,15 +1,22 @@
+/**
+ * useCart
+ *
+ * The signed-in user's cart, with actions that already know whose cart it is.
+ * - totalQuantity is the units across all lines (2 keyboards + 1 mouse = 3).
+ * - checkoutKey() is the same for every attempt to reserve this cart; a changed cart gets a new one.
+ * - A stable empty list is used for users without a cart, so they do not re-render on every change.
+ */
+
 import { useAuthStore } from '@/features/auth/auth.store';
 import type { Product } from '@/features/products/product.types';
 
 import { useCartStore } from './cart.store';
 import type { CartItem } from './cart.types';
 
-// A stable empty list, so a user without a cart does not re-render on every store change.
 const NO_ITEMS: CartItem[] = [];
 
 type CartControls = {
   items: CartItem[];
-  // Units across all lines, e.g. 2 keyboards + 1 mouse = 3.
   totalQuantity: number;
   totalMinor: number;
   add: (product: Product) => void;
@@ -17,12 +24,10 @@ type CartControls = {
   remove: (productId: string) => void;
   clear: () => void;
   setAvailable: (productId: string, availableQuantity: number) => void;
-  // The same key for every attempt to reserve this cart; a changed cart gets a new one.
   checkoutKey: () => string;
   clearCheckoutKey: () => void;
 };
 
-// The signed-in user's cart, with actions that already know whose cart it is.
 export function useCart(): CartControls {
   const userId = useAuthStore((state) => state.user?.id) ?? '';
   const items = useCartStore((state) => state.cartsByUser[userId] ?? NO_ITEMS);
